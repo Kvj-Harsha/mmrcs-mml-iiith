@@ -1,0 +1,62 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+.venv-1
+
+# project data
+data/
+results/
+.ipynb_checkpoints/
+
+# fine-tuning checkpoints (~1.1 GB each)
+checkpoints/
+
+# Hub download staging (adapter notebook)
+.hub_download/
+
+figures/
+# macOS / editors
+.DS_Store
+.vscode/
+.idea/
+.claude/settings.local.json
+
+# secrets
+.env
+.env.*
+*.pem
+
+# model weights and arrays (belong on the Hugging Face Hub, not in git)
+*.pt
+*.pth
+*.ckpt
+*.bin
+*.safetensors
+*.onnx
+*.npz
+*.npy
+*.pkl
+
+# COCO downloads and archives
+train2014/
+val2014/
+annotations/
+*.zip
+*.tar
+*.tar.gz
+
+# training logs and caches
+wandb/
+runs/
+lightning_logs/
+.cache/
+hf_cache/
+.hf_cache/
+stanford-corenlp*/
