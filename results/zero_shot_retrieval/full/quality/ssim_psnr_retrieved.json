@@ -1,0 +1,29 @@
+{
+  "fingerprint": "e102eaf1691783be8712ffec0529551c8577a6e46ab4c44025d0dec123a31802",
+  "payload": {
+    "cache_version": 1,
+    "label": "retrieved",
+    "count": 25000,
+    "thumbnail_fingerprint": "8be3a6eca94b848f8a7d9fa6383876c40f3c3642dcb9de5ac44334b22514c61a",
+    "thumbnail_shape": [
+      5000,
+      256,
+      256,
+      3
+    ],
+    "query_sha256": "1c8208aca1d85c1d0a9393f21b63be0e68681a8fc0da0300734dcc493b0d0297",
+    "retrieved_sha256": "a829f36697f776826a86ecb5fe59e6befb09f8ab7f83bc92c51ad1125ac01e81",
+    "implementation": "skimage.metrics SSIM / PSNR",
+    "ssim": {
+      "channel_axis": -1,
+      "data_range": 255,
+      "gaussian_weights": true,
+      "sigma": 1.5,
+      "use_sample_covariance": false
+    },
+    "psnr": {
+      "data_range": 255
+    },
+    "dtype": "float32"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "fingerprint": "8be3a6eca94b848f8a7d9fa6383876c40f3c3642dcb9de5ac44334b22514c61a",
+  "payload": {
+    "cache_version": 1,
+    "dataset_fingerprint": "b1be05daa223c3cc",
+    "num_images": 5000,
+    "size": 256,
+    "channels": 3,
+    "dtype": "uint8",
+    "order": "dataset row order (same as image embeddings)"
+  }
+}

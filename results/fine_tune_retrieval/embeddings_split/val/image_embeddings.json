@@ -1,0 +1,55 @@
+{
+  "fingerprint": "6335dc2b2b7ad9861f368d1df9b757e91adcf1d794a5e4c580fd8f9aaeab3888",
+  "payload": {
+    "cache_version": 1,
+    "model": {
+      "model_id": "google/embeddinggemma-2",
+      "model_name_or_path": "google/embeddinggemma-2",
+      "embedding_dim": 768,
+      "max_seq_length": 512,
+      "config": {
+        "model_type": "embedding_gemma2",
+        "architectures": [
+          "EmbeddingGemma2Model"
+        ]
+      },
+      "prompt_names": [
+        "BitextMining",
+        "Classification",
+        "Clustering",
+        "CodeRetrieval",
+        "Document",
+        "FactChecking",
+        "InstructionRetrieval",
+        "MultilabelClassification",
+        "PairClassification",
+        "QuestionAnswering",
+        "Reranking",
+        "Retrieval",
+        "Retrieval-document",
+        "Retrieval-query",
+        "STS",
+        "SearchQuery",
+        "SentenceSimilarity",
+        "Summarization",
+        "document",
+        "query"
+      ],
+      "prompts_sha256": "cc7dad6fdc55d235cacbd9901a2c0a34a3c8699d90e59f8aa47b59c900f8ff50"
+    },
+    "kind": "image",
+    "count": 1000,
+    "input_sha256": "2f33d238e566016df5bce77d375b332742eeecd413ab35d98fe98cee0334182e",
+    "order": "row order of val_1k.json",
+    "prompt_name": null,
+    "prompt_prefix": null,
+    "max_seq_length": 512,
+    "dtype": "bfloat16",
+    "device": "cuda",
+    "normalised_in_float32": true,
+    "cache_implementation": "numpy-npy-v1",
+    "dataset": "coco-karpathy",
+    "split": "val",
+    "preprocessing": "RGB; EmbeddingGemma 2 image processor defaults"
+  }
+}

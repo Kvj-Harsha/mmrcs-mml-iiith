@@ -1,19 +1,33 @@
-# Private notes (not pushed)
+# Private notes
 CV-06_project_scope.pdf
 weekly-task-update/
+weekly updates/
+weekly-updates/
 
-# Data and model files
+# Data and model files (never committed)
 data/
+models/
+downloads/
+coco/
+coco_data/
+annotations/
+val2014/
+train2014/
+*.zip
+*.tar.gz
 *.pt
 *.pth
 *.npy
 
 # Python
 __pycache__/
+*.py[cod]
 .venv/
 venv/
 .ipynb_checkpoints/
+.pytest_cache/
 
 # Secrets / OS
 .env
 .DS_Store
+Thumbs.db

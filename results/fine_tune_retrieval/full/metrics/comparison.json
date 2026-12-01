@@ -1,0 +1,212 @@
+{
+  "test": {
+    "Image → Text": {
+      "R@1": 0.7222,
+      "R@5": 0.9124,
+      "R@10": 0.954,
+      "mAP@K": 0.5365517142857142,
+      "mean_relevant": 5.0,
+      "num_queries": 5000
+    },
+    "Text → Image": {
+      "R@1": 0.57736,
+      "R@5": 0.81368,
+      "R@10": 0.88248,
+      "mAP@K": 0.6779895396825396,
+      "mean_relevant": 1.0,
+      "num_queries": 25000
+    },
+    "Text → Text": {
+      "R@1": 0.46836,
+      "R@5": 0.68548,
+      "R@10": 0.76896,
+      "mAP@K": 0.34544316269841263,
+      "mean_relevant": 4.0,
+      "num_queries": 25000
+    },
+    "alignment": {
+      "paired_image_caption_cosine": 0.6524818539619446,
+      "shuffled_image_caption_cosine": 0.0005075542721897364,
+      "query_document_cosine": 0.9471001625061035
+    },
+    "Image → Image": {
+      "num_queries": 5000,
+      "mean_top1_cosine": 0.6679262518882751,
+      "mean_top5_cosine": 0.6084486842155457,
+      "note": "No ground-truth neighbour labels; never reported as Recall."
+    }
+  },
+  "frozen_recomputed": {
+    "Image → Text": {
+      "R@1": 0.7064,
+      "R@5": 0.8902,
+      "R@10": 0.9424,
+      "mAP@K": 0.5050211269841269,
+      "mean_relevant": 5.0,
+      "num_queries": 5000
+    },
+    "Text → Image": {
+      "R@1": 0.57684,
+      "R@5": 0.80272,
+      "R@10": 0.87092,
+      "mAP@K": 0.6731628095238094,
+      "mean_relevant": 1.0,
+      "num_queries": 25000
+    },
+    "Text → Text": {
+      "R@1": 0.43108,
+      "R@5": 0.65504,
+      "R@10": 0.74456,
+      "mAP@K": 0.3082520714285714,
+      "mean_relevant": 4.0,
+      "num_queries": 25000
+    },
+    "alignment": {
+      "paired_image_caption_cosine": 0.7449931502342224,
+      "shuffled_image_caption_cosine": 0.5689731240272522,
+      "query_document_cosine": 0.9526007175445557
+    }
+  },
+  "published_zero_shot": {
+    "Image → Text": {
+      "R@1": 0.7044,
+      "R@5": 0.8852,
+      "R@10": 0.9372,
+      "mAP@K": 0.4996839682539683,
+      "mean_relevant": 5.0,
+      "num_queries": 5000
+    },
+    "Text → Image": {
+      "R@1": 0.57648,
+      "R@5": 0.80284,
+      "R@10": 0.87056,
+      "mAP@K": 0.6728093492063493,
+      "mean_relevant": 1.0,
+      "num_queries": 25000
+    },
+    "Text → Text": {
+      "R@1": 0.42844,
+      "R@5": 0.65384,
+      "R@10": 0.74344,
+      "mAP@K": 0.3058478333333333,
+      "mean_relevant": 4.0,
+      "num_queries": 25000
+    },
+    "alignment": {
+      "paired_image_caption_cosine": 0.7439553737640381,
+      "shuffled_image_caption_cosine": 0.5688894391059875
+    }
+  },
+  "bootstrap": {
+    "Image → Text R@1": {
+      "delta": 0.015799999237060547,
+      "ci_low": 0.003600001335144043,
+      "ci_high": 0.027599990367889404,
+      "probability_improved": 0.9925,
+      "queries": 5000,
+      "k": 1
+    },
+    "Text → Image R@1": {
+      "delta": 0.0005199909210205078,
+      "ci_low": -0.004001007881015539,
+      "ci_high": 0.005040989723056555,
+      "probability_improved": 0.5715,
+      "queries": 25000,
+      "k": 1
+    },
+    "Text → Text R@1": {
+      "delta": 0.037279993295669556,
+      "ci_low": 0.03307901322841644,
+      "ci_high": 0.04156099259853363,
+      "probability_improved": 1.0,
+      "queries": 25000,
+      "k": 1
+    }
+  },
+  "comparison": [
+    {
+      "direction": "Image → Text",
+      "metric": "R@1",
+      "zero-shot": 0.7044,
+      "fine-tuned": 0.7222,
+      "delta": 0.017799999999999927
+    },
+    {
+      "direction": "Image → Text",
+      "metric": "R@5",
+      "zero-shot": 0.8852,
+      "fine-tuned": 0.9124,
+      "delta": 0.027200000000000002
+    },
+    {
+      "direction": "Image → Text",
+      "metric": "R@10",
+      "zero-shot": 0.9372,
+      "fine-tuned": 0.954,
+      "delta": 0.016799999999999926
+    },
+    {
+      "direction": "Image → Text",
+      "metric": "mAP@10",
+      "zero-shot": 0.4996839682539683,
+      "fine-tuned": 0.5365517142857142,
+      "delta": 0.03686774603174592
+    },
+    {
+      "direction": "Text → Image",
+      "metric": "R@1",
+      "zero-shot": 0.57648,
+      "fine-tuned": 0.57736,
+      "delta": 0.0008799999999999919
+    },
+    {
+      "direction": "Text → Image",
+      "metric": "R@5",
+      "zero-shot": 0.80284,
+      "fine-tuned": 0.81368,
+      "delta": 0.01083999999999996
+    },
+    {
+      "direction": "Text → Image",
+      "metric": "R@10",
+      "zero-shot": 0.87056,
+      "fine-tuned": 0.88248,
+      "delta": 0.011920000000000042
+    },
+    {
+      "direction": "Text → Image",
+      "metric": "mAP@10",
+      "zero-shot": 0.6728093492063493,
+      "fine-tuned": 0.6779895396825396,
+      "delta": 0.005180190476190338
+    },
+    {
+      "direction": "Text → Text",
+      "metric": "R@1",
+      "zero-shot": 0.42844,
+      "fine-tuned": 0.46836,
+      "delta": 0.03992000000000001
+    },
+    {
+      "direction": "Text → Text",
+      "metric": "R@5",
+      "zero-shot": 0.65384,
+      "fine-tuned": 0.68548,
+      "delta": 0.03164
+    },
+    {
+      "direction": "Text → Text",
+      "metric": "R@10",
+      "zero-shot": 0.74344,
+      "fine-tuned": 0.76896,
+      "delta": 0.025519999999999987
+    },
+    {
+      "direction": "Text → Text",
+      "metric": "mAP@10",
+      "zero-shot": 0.3058478333333333,
+      "fine-tuned": 0.34544316269841263,
+      "delta": 0.03959532936507931
+    }
+  ]
+}

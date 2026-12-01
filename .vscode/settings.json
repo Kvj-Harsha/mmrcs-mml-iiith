@@ -1,0 +1,11 @@
+{
+  "python.defaultInterpreterPath": "${workspaceFolder}\\.venv\\Scripts\\python.exe",
+  "python.terminal.activateEnvironment": true,
+  "jupyter.notebookFileRoot": "${workspaceFolder}",
+  "jupyter.interactiveWindow.creationMode": "perFile",
+  "jupyter.kernels.excludePythonEnvironments": [
+    "C:/Users/Dell/Desktop/IIIT/.venv",
+    "C:/Users/Dell/AppData/Local/Programs/Python/Python314",
+    "C:/Users/Dell/AppData/Local/Programs/Python/Python311"
+  ]
+}

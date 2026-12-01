@@ -1,0 +1,30 @@
+{
+  "Image → Text": {
+    "R@1": 0.7044,
+    "R@5": 0.8852,
+    "R@10": 0.9372,
+    "mAP@K": 0.4996839682539683,
+    "mean_relevant": 5.0,
+    "num_queries": 5000
+  },
+  "Text → Image": {
+    "R@1": 0.57648,
+    "R@5": 0.80284,
+    "R@10": 0.87056,
+    "mAP@K": 0.6728093492063493,
+    "mean_relevant": 1.0,
+    "num_queries": 25000
+  },
+  "Text → Text": {
+    "R@1": 0.42844,
+    "R@5": 0.65384,
+    "R@10": 0.74344,
+    "mAP@K": 0.3058478333333333,
+    "mean_relevant": 4.0,
+    "num_queries": 25000
+  },
+  "alignment": {
+    "paired_image_caption_cosine": 0.7439553737640381,
+    "shuffled_image_caption_cosine": 0.5688894391059875
+  }
+}

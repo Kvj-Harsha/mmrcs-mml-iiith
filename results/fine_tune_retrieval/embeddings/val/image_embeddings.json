@@ -1,0 +1,55 @@
+{
+  "fingerprint": "16d7a79941fc74f63490d5e927981c5fc4b429ea0056423ea34ed8e82ec7c79c",
+  "payload": {
+    "cache_version": 1,
+    "model": {
+      "model_id": "google/embeddinggemma-2",
+      "model_name_or_path": "google/embeddinggemma-2",
+      "embedding_dim": 768,
+      "max_seq_length": 512,
+      "config": {
+        "model_type": "embedding_gemma2",
+        "architectures": [
+          "EmbeddingGemma2Model"
+        ]
+      },
+      "prompt_names": [
+        "BitextMining",
+        "Classification",
+        "Clustering",
+        "CodeRetrieval",
+        "Document",
+        "FactChecking",
+        "InstructionRetrieval",
+        "MultilabelClassification",
+        "PairClassification",
+        "QuestionAnswering",
+        "Reranking",
+        "Retrieval",
+        "Retrieval-document",
+        "Retrieval-query",
+        "STS",
+        "SearchQuery",
+        "SentenceSimilarity",
+        "Summarization",
+        "document",
+        "query"
+      ],
+      "prompts_sha256": "cc7dad6fdc55d235cacbd9901a2c0a34a3c8699d90e59f8aa47b59c900f8ff50"
+    },
+    "kind": "image",
+    "count": 4998,
+    "input_sha256": "7579f216bb5e8f5a60806926db41dfa132f07245371ef5f5b69d32257b214568",
+    "order": "row order of data/coco/val/captions.json",
+    "prompt_name": null,
+    "prompt_prefix": null,
+    "max_seq_length": 512,
+    "dtype": "bfloat16",
+    "device": "cuda",
+    "normalised_in_float32": true,
+    "cache_implementation": "numpy-npy-v1",
+    "dataset": "coco-karpathy",
+    "split": "val",
+    "preprocessing": "RGB; EmbeddingGemma 2 image processor defaults"
+  }
+}

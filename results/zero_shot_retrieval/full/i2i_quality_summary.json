@@ -1,0 +1,80 @@
+{
+  "thumbnail_size": 256,
+  "cache_status": {
+    "retrieved": "loaded",
+    "random_baseline": "loaded"
+  },
+  "full_reference": {
+    "retrieved": {
+      "rank_1": {
+        "ssim_mean": 0.1810699701309204,
+        "ssim_std": 0.11404285579919815,
+        "psnr_mean": 9.275646209716797,
+        "psnr_std": 1.834855556488037
+      },
+      "rank_2": {
+        "ssim_mean": 0.1761787235736847,
+        "ssim_std": 0.10957049578428268,
+        "psnr_mean": 9.179590225219727,
+        "psnr_std": 1.802272915840149
+      },
+      "rank_3": {
+        "ssim_mean": 0.17623166739940643,
+        "ssim_std": 0.10787107050418854,
+        "psnr_mean": 9.11695671081543,
+        "psnr_std": 1.773902177810669
+      },
+      "rank_4": {
+        "ssim_mean": 0.17464272677898407,
+        "ssim_std": 0.10755927115678787,
+        "psnr_mean": 9.093650817871094,
+        "psnr_std": 1.7591724395751953
+      },
+      "rank_5": {
+        "ssim_mean": 0.1732061207294464,
+        "ssim_std": 0.10542082041501999,
+        "psnr_mean": 9.068384170532227,
+        "psnr_std": 1.760094404220581
+      }
+    },
+    "random_baseline": {
+      "ssim_mean": 0.1515227109193802,
+      "ssim_std": 0.07799304276704788,
+      "psnr_mean": 8.532012939453125,
+      "psnr_std": 1.5914353132247925
+    }
+  },
+  "no_reference": {
+    "all_images": {
+      "brisque_mean": 15.90017032623291,
+      "brisque_std": 11.695852279663086
+    },
+    "retrieved_by_rank": {
+      "rank_1": {
+        "brisque_mean": 15.930177688598633,
+        "brisque_std": 11.790532112121582
+      },
+      "rank_2": {
+        "brisque_mean": 16.009401321411133,
+        "brisque_std": 11.99987506866455
+      },
+      "rank_3": {
+        "brisque_mean": 15.474390983581543,
+        "brisque_std": 11.335333824157715
+      },
+      "rank_4": {
+        "brisque_mean": 15.795252799987793,
+        "brisque_std": 11.49239444732666
+      },
+      "rank_5": {
+        "brisque_mean": 15.835524559020996,
+        "brisque_std": 11.623369216918945
+      }
+    },
+    "random_baseline": {
+      "brisque_mean": 15.878153800964355,
+      "brisque_std": 11.678019523620605
+    },
+    "note": "BRISQUE is no-reference and is never combined with SSIM or PSNR."
+  }
+}

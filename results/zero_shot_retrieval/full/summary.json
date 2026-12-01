@@ -1,0 +1,402 @@
+{
+  "environment": {
+    "python": "3.14.3",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "torch": "2.15.0+cu132",
+    "cuda_available": true,
+    "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "gpu_memory_gb": 8.0,
+    "dtype": "bfloat16",
+    "sentence_transformers": "6.3.0",
+    "transformers": "5.23.0",
+    "datasets": "5.2.0",
+    "piq": "0.8.0",
+    "scikit_image": "0.26.0"
+  },
+  "configuration": {
+    "model_id": "google/embeddinggemma-2",
+    "model_identity": {
+      "model_id": "google/embeddinggemma-2",
+      "model_name_or_path": "google/embeddinggemma-2",
+      "embedding_dim": 768,
+      "max_seq_length": 512,
+      "config": {
+        "model_type": "embedding_gemma2",
+        "architectures": [
+          "EmbeddingGemma2Model"
+        ]
+      },
+      "prompt_names": [
+        "BitextMining",
+        "Classification",
+        "Clustering",
+        "CodeRetrieval",
+        "Document",
+        "FactChecking",
+        "InstructionRetrieval",
+        "MultilabelClassification",
+        "PairClassification",
+        "QuestionAnswering",
+        "Reranking",
+        "Retrieval",
+        "Retrieval-document",
+        "Retrieval-query",
+        "STS",
+        "SearchQuery",
+        "SentenceSimilarity",
+        "Summarization",
+        "document",
+        "query"
+      ],
+      "prompts_sha256": "cc7dad6fdc55d235cacbd9901a2c0a34a3c8699d90e59f8aa47b59c900f8ff50"
+    },
+    "split": "test",
+    "num_images": 5000,
+    "num_captions": 25000,
+    "top_k": 10,
+    "display_k": 5,
+    "max_seq_length": 512,
+    "dtype": "bfloat16",
+    "device": "cuda",
+    "debug": false
+  },
+  "dataset": {
+    "source": "yerevann/coco-karpathy",
+    "split": "test",
+    "num_images": 5000,
+    "captions_per_image": 5,
+    "num_captions": 25000,
+    "image_feature": "Image(mode=None, decode=True)",
+    "images_embedded_as_bytes": true,
+    "image_source_counts": {
+      "hf_url": 5000
+    },
+    "dataset_fingerprint": "b1be05daa223c3cc",
+    "cocoid_sha256": "0f0bbf8a7bffa6abdbe1658b066726851a083c3225698561180a01ad23a0e6c8",
+    "filename_sha256": "596d3c45688ff3b8b0cea047fd59e1cc873fe44ea0f26e18184594acfdc082e2",
+    "created_utc": "2026-11-18T18:37:35Z"
+  },
+  "embeddings": {
+    "image": {
+      "fingerprint": "9e9ded115ea908338d10a72703016fe6a631c1cd671418383d4ba00183ffd873",
+      "payload": {
+        "cache_version": 1,
+        "model": {
+          "model_id": "google/embeddinggemma-2",
+          "model_name_or_path": "google/embeddinggemma-2",
+          "embedding_dim": 768,
+          "max_seq_length": 512,
+          "config": {
+            "model_type": "embedding_gemma2",
+            "architectures": [
+              "EmbeddingGemma2Model"
+            ]
+          },
+          "prompt_names": [
+            "BitextMining",
+            "Classification",
+            "Clustering",
+            "CodeRetrieval",
+            "Document",
+            "FactChecking",
+            "InstructionRetrieval",
+            "MultilabelClassification",
+            "PairClassification",
+            "QuestionAnswering",
+            "Reranking",
+            "Retrieval",
+            "Retrieval-document",
+            "Retrieval-query",
+            "STS",
+            "SearchQuery",
+            "SentenceSimilarity",
+            "Summarization",
+            "document",
+            "query"
+          ],
+          "prompts_sha256": "cc7dad6fdc55d235cacbd9901a2c0a34a3c8699d90e59f8aa47b59c900f8ff50"
+        },
+        "kind": "image",
+        "count": 5000,
+        "input_sha256": "2c1af8c1e699c3053350d3327947e96dfd9d8e0a5ca9f89049c6ffd138f60495",
+        "order": "dataset row order (same order as the materialised split)",
+        "prompt_name": null,
+        "prompt_prefix": null,
+        "max_seq_length": 512,
+        "dtype": "bfloat16",
+        "device": "cuda",
+        "normalised_in_float32": true,
+        "cache_implementation": "numpy-npy-v1"
+      }
+    },
+    "caption_query": {
+      "fingerprint": "af9db5f983bc6279ea90c37c9bb5b0e25857bc692ebd329d7acac9a993718490",
+      "payload": {
+        "cache_version": 1,
+        "model": {
+          "model_id": "google/embeddinggemma-2",
+          "model_name_or_path": "google/embeddinggemma-2",
+          "embedding_dim": 768,
+          "max_seq_length": 512,
+          "config": {
+            "model_type": "embedding_gemma2",
+            "architectures": [
+              "EmbeddingGemma2Model"
+            ]
+          },
+          "prompt_names": [
+            "BitextMining",
+            "Classification",
+            "Clustering",
+            "CodeRetrieval",
+            "Document",
+            "FactChecking",
+            "InstructionRetrieval",
+            "MultilabelClassification",
+            "PairClassification",
+            "QuestionAnswering",
+            "Reranking",
+            "Retrieval",
+            "Retrieval-document",
+            "Retrieval-query",
+            "STS",
+            "SearchQuery",
+            "SentenceSimilarity",
+            "Summarization",
+            "document",
+            "query"
+          ],
+          "prompts_sha256": "cc7dad6fdc55d235cacbd9901a2c0a34a3c8699d90e59f8aa47b59c900f8ff50"
+        },
+        "kind": "text",
+        "count": 25000,
+        "input_sha256": "90525607869608860cf7253259383e4e1875c883b2365640e6cb97b7c859238a",
+        "order": "caption row-major order (image 0 captions 1-5, image 1 captions 1-5, ...)",
+        "prompt_name": "SearchQuery",
+        "prompt_prefix": "task: search result | query: ",
+        "max_seq_length": 512,
+        "dtype": "bfloat16",
+        "device": "cuda",
+        "normalised_in_float32": true,
+        "cache_implementation": "numpy-npy-v1"
+      }
+    },
+    "caption_document": {
+      "fingerprint": "d75a5630b276852b8b7c58f14029b03fd95b063690c2d8db01018af5db730d27",
+      "payload": {
+        "cache_version": 1,
+        "model": {
+          "model_id": "google/embeddinggemma-2",
+          "model_name_or_path": "google/embeddinggemma-2",
+          "embedding_dim": 768,
+          "max_seq_length": 512,
+          "config": {
+            "model_type": "embedding_gemma2",
+            "architectures": [
+              "EmbeddingGemma2Model"
+            ]
+          },
+          "prompt_names": [
+            "BitextMining",
+            "Classification",
+            "Clustering",
+            "CodeRetrieval",
+            "Document",
+            "FactChecking",
+            "InstructionRetrieval",
+            "MultilabelClassification",
+            "PairClassification",
+            "QuestionAnswering",
+            "Reranking",
+            "Retrieval",
+            "Retrieval-document",
+            "Retrieval-query",
+            "STS",
+            "SearchQuery",
+            "SentenceSimilarity",
+            "Summarization",
+            "document",
+            "query"
+          ],
+          "prompts_sha256": "cc7dad6fdc55d235cacbd9901a2c0a34a3c8699d90e59f8aa47b59c900f8ff50"
+        },
+        "kind": "text",
+        "count": 25000,
+        "input_sha256": "90525607869608860cf7253259383e4e1875c883b2365640e6cb97b7c859238a",
+        "order": "caption row-major order (image 0 captions 1-5, image 1 captions 1-5, ...)",
+        "prompt_name": "Document",
+        "prompt_prefix": "title: none | text: ",
+        "max_seq_length": 512,
+        "dtype": "bfloat16",
+        "device": "cuda",
+        "normalised_in_float32": true,
+        "cache_implementation": "numpy-npy-v1"
+      }
+    },
+    "cache_status": {
+      "image_embeddings": "loaded",
+      "caption_query_embeddings": "loaded",
+      "caption_document_embeddings": "loaded"
+    }
+  },
+  "rankings": {
+    "image_to_text": {
+      "fingerprint": "2a705d50dfcc5979f47ea04a43c5fe88742758a24ad03c2034be91fe8753cafa",
+      "payload": {
+        "cache_version": 1,
+        "name": "image_to_text",
+        "query_fingerprint": "9e9ded115ea908338d10a72703016fe6a631c1cd671418383d4ba00183ffd873",
+        "gallery_fingerprint": "d75a5630b276852b8b7c58f14029b03fd95b063690c2d8db01018af5db730d27",
+        "k": 10,
+        "exclude_self": false,
+        "score": "cosine similarity (float32)"
+      }
+    },
+    "text_to_image": {
+      "fingerprint": "7521f0eeb42646504f01761774cd29602549bb40126fec39f31e9b82236b6e53",
+      "payload": {
+        "cache_version": 1,
+        "name": "text_to_image",
+        "query_fingerprint": "af9db5f983bc6279ea90c37c9bb5b0e25857bc692ebd329d7acac9a993718490",
+        "gallery_fingerprint": "9e9ded115ea908338d10a72703016fe6a631c1cd671418383d4ba00183ffd873",
+        "k": 10,
+        "exclude_self": false,
+        "score": "cosine similarity (float32)"
+      }
+    },
+    "text_to_text": {
+      "fingerprint": "597247ddeff6eded139df2cd6f6da4cf5f4d0217a611a0b80b92eb57236acde2",
+      "payload": {
+        "cache_version": 1,
+        "name": "text_to_text",
+        "query_fingerprint": "af9db5f983bc6279ea90c37c9bb5b0e25857bc692ebd329d7acac9a993718490",
+        "gallery_fingerprint": "d75a5630b276852b8b7c58f14029b03fd95b063690c2d8db01018af5db730d27",
+        "k": 10,
+        "exclude_self": true,
+        "score": "cosine similarity (float32)"
+      }
+    },
+    "image_to_image": {
+      "fingerprint": "0aa5b2bd743fc86a9a3a2c9875b82497f5758561f586f7fdc06bab71700ca73d",
+      "payload": {
+        "cache_version": 1,
+        "name": "image_to_image",
+        "query_fingerprint": "9e9ded115ea908338d10a72703016fe6a631c1cd671418383d4ba00183ffd873",
+        "gallery_fingerprint": "9e9ded115ea908338d10a72703016fe6a631c1cd671418383d4ba00183ffd873",
+        "k": 10,
+        "exclude_self": true,
+        "score": "cosine similarity (float32)"
+      }
+    }
+  },
+  "metrics": {
+    "Image → Text": {
+      "R@1": 0.7044,
+      "R@5": 0.8852,
+      "R@10": 0.9372,
+      "mAP@K": 0.4996839682539683,
+      "mean_relevant": 5.0,
+      "num_queries": 5000
+    },
+    "Text → Image": {
+      "R@1": 0.57648,
+      "R@5": 0.80284,
+      "R@10": 0.87056,
+      "mAP@K": 0.6728093492063493,
+      "mean_relevant": 1.0,
+      "num_queries": 25000
+    },
+    "Text → Text": {
+      "R@1": 0.42844,
+      "R@5": 0.65384,
+      "R@10": 0.74344,
+      "mAP@K": 0.3058478333333333,
+      "mean_relevant": 4.0,
+      "num_queries": 25000
+    },
+    "alignment": {
+      "paired_image_caption_cosine": 0.7439553737640381,
+      "shuffled_image_caption_cosine": 0.5688894391059875
+    }
+  },
+  "i2i_quality": {
+    "thumbnail_size": 256,
+    "cache_status": {
+      "retrieved": "loaded",
+      "random_baseline": "loaded"
+    },
+    "full_reference": {
+      "retrieved": {
+        "rank_1": {
+          "ssim_mean": 0.1810699701309204,
+          "ssim_std": 0.11404285579919815,
+          "psnr_mean": 9.275646209716797,
+          "psnr_std": 1.834855556488037
+        },
+        "rank_2": {
+          "ssim_mean": 0.1761787235736847,
+          "ssim_std": 0.10957049578428268,
+          "psnr_mean": 9.179590225219727,
+          "psnr_std": 1.802272915840149
+        },
+        "rank_3": {
+          "ssim_mean": 0.17623166739940643,
+          "ssim_std": 0.10787107050418854,
+          "psnr_mean": 9.11695671081543,
+          "psnr_std": 1.773902177810669
+        },
+        "rank_4": {
+          "ssim_mean": 0.17464272677898407,
+          "ssim_std": 0.10755927115678787,
+          "psnr_mean": 9.093650817871094,
+          "psnr_std": 1.7591724395751953
+        },
+        "rank_5": {
+          "ssim_mean": 0.1732061207294464,
+          "ssim_std": 0.10542082041501999,
+          "psnr_mean": 9.068384170532227,
+          "psnr_std": 1.760094404220581
+        }
+      },
+      "random_baseline": {
+        "ssim_mean": 0.1515227109193802,
+        "ssim_std": 0.07799304276704788,
+        "psnr_mean": 8.532012939453125,
+        "psnr_std": 1.5914353132247925
+      }
+    },
+    "no_reference": {
+      "all_images": {
+        "brisque_mean": 15.90017032623291,
+        "brisque_std": 11.695852279663086
+      },
+      "retrieved_by_rank": {
+        "rank_1": {
+          "brisque_mean": 15.930177688598633,
+          "brisque_std": 11.790532112121582
+        },
+        "rank_2": {
+          "brisque_mean": 16.009401321411133,
+          "brisque_std": 11.99987506866455
+        },
+        "rank_3": {
+          "brisque_mean": 15.474390983581543,
+          "brisque_std": 11.335333824157715
+        },
+        "rank_4": {
+          "brisque_mean": 15.795252799987793,
+          "brisque_std": 11.49239444732666
+        },
+        "rank_5": {
+          "brisque_mean": 15.835524559020996,
+          "brisque_std": 11.623369216918945
+        }
+      },
+      "random_baseline": {
+        "brisque_mean": 15.878153800964355,
+        "brisque_std": 11.678019523620605
+      },
+      "note": "BRISQUE is no-reference and is never combined with SSIM or PSNR."
+    }
+  }
+}

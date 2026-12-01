@@ -2,247 +2,230 @@
 
 IIITH capstone project (CV-06).
 
-Given an image, find matching captions. Given text, find matching images. Generate captions for images that have none.
+This bundle contains two deliverables:
 
-Problem statement: [problem-statement.md](problem-statement.md)
+1. **Zero-shot retrieval** on the full **5,000-image Karpathy COCO test split** with [`google/embeddinggemma-2`](https://huggingface.co/google/embeddinggemma-2): all four retrieval directions, qualitative panels, retrieval metrics, and Image → Image quality scoring.
+2. **Fine-tuning** on a deduplicated COCO val2014 training subset with a frozen EmbeddingGemma 2 backbone and trainable retrieval adapters, selected on validation and evaluated on test after selection.
 
-## Repository
+## Folder contents
 
 | Path | What it is |
 |---|---|
-| `prepare_data.py` | Downloads COCO and builds the train/val/test split (step 1) |
-| `eda/eda.ipynb` | Raw EDA → preprocessing → clean EDA → comparison (step 2) |
-| `eda/report.md` | **Full data report**: findings and figures |
-| `eda/before_vs_after.md` | **Before vs after preprocessing** comparison |
-| `eda/eda_utils.py` | Analysis functions shared by both notebooks (same statistics for COCO and CC) |
-| `prepare_cc.py` | Downloads Conceptual Captions: validation images + captions, train captions (text only) |
-| `eda/cc_eda.ipynb` | Conceptual Captions: raw EDA → preprocessing → clean EDA → comparison with COCO |
-| `eda/cc_report.md` | **Conceptual Captions report**, including COCO vs CC |
-| `eda/figures/` | All plots used in the reports (`cc_*` and `coco_vs_cc_*` for Conceptual Captions) |
-| `eda/summary_raw.json`, `eda/summary_clean.json`, `eda/comparison.csv` | All COCO numbers, machine-readable |
-| `eda/cc_summary_raw.json`, `eda/cc_summary_clean.json`, `eda/cc_comparison.csv`, `eda/coco_vs_cc.csv` | All CC numbers |
+| `notebooks/00_zero_shot_retrieval.ipynb` | **Executed zero-shot deliverable**: retrieval panels followed by evaluation |
+| `notebooks/01_fine_tune_retrieval.ipynb` | **Executed fine-tuning deliverable**: split audit, adapter training, validation sweep, test evaluation |
+| `src/zero_shot_utils.py` | Retrieval, cache fingerprints, metrics, quality scoring, plotting |
+| `src/fine_tune_utils.py` | Adapter model, contrastive loss, hard negatives, training loop, evaluation, plots |
+| `src/precompute_fine_tune_embeddings.py` | Resumable one-time cache builder for the frozen backbone |
+| `src/materialise_coco_dataset.py` | One-time COCO test materialisation CLI |
+| `data/zero_shot/zero_shot_images_5k_test/` | Materialised 5,000-image test split, 5 captions each |
+| `data/coco/` | COCO val2014-derived train/val/test splits and preprocessing outputs used by fine-tuning |
+| `pyproject.toml`, `uv.lock` | Reproducible CUDA environment |
+| `results/zero_shot_retrieval/full/` | Zero-shot metrics, figures, caches |
+| `results/fine_tune_retrieval/full/` | Fine-tuning checkpoint, metrics, figures, summary |
+| `results/fine_tune_retrieval/embeddings/` | Fingerprinted frozen embeddings shared by fine-tuning runs |
 
-## Quick start (for teammates)
+The week-1 EDA notebooks, week-2 retrieval deliverable, archive, and downloaded COCO archives were removed to keep this a week-3-only bundle.
 
-Everyone runs the same commands and gets **exactly the same data**. There are two steps:
-1. **Download and split:** `prepare_data.py`.
-2. **Clean and build the vocabulary:** run the notebook. This also regenerates the EDA.
+## Results
 
-### 1. Get the code and install the libraries
+Model: `google/embeddinggemma-2`, 768-d, bfloat16, CUDA, no quantization.
+Split: Karpathy `test`, **5,000 images** and **25,000 captions** (5 per image).
 
-```bash
-git clone <this-repo-url>
-cd <repo-folder>
-pip install pillow numpy pandas matplotlib seaborn scipy scikit-learn nltk jupyter
-```
+| Direction | Queries | Relevant/query | R@1 | R@5 | R@10 | mAP@10 |
+|---|---:|---:|---:|---:|---:|---:|
+| Image → Text | 5,000 | 5 captions | 0.7044 | 0.8852 | 0.9372 | 0.4997 |
+| Text → Image | 25,000 | 1 image | 0.5765 | 0.8028 | 0.8706 | 0.6728 |
+| Text → Text | 25,000 | 4 sibling captions | 0.4284 | 0.6538 | 0.7434 | 0.3058 |
 
-You need Python 3.9 or newer.
+Image/caption alignment: **0.7440** paired cosine vs **0.5689** for shuffled pairs.
 
-### 2. Pick a training-set size and run both steps
+Image → Image has no labelled positive, so it is evaluated with full-reference **SSIM** and **PSNR** against the query image, plus **BRISQUE** as a separate no-reference score. A uniform random-retrieval baseline with the same number of non-self pairs is reported alongside the retrieved results.
 
-Val and test are always the same official sets. Only the training set changes.
+Full-reference, top 5 retrieved images per query, 5,000 queries:
 
-| Size | Command (step 1) | Train / val / test | Disk during setup | Disk after `--delete-zip` | When to use |
-|---|---|---|---|---|---|
-| **30k (default)** | `python prepare_data.py` | 30,496 / 4,998 / 5,000 | ~14 GB | ~7 GB | normal work, **use this unless told otherwise** |
-| 10k | `python prepare_data.py --train-size 10k` | 9,998 / 4,998 / 5,000 | ~11 GB | ~4 GB | quick tests on a weak laptop |
-| full | `python prepare_data.py --train-size full` | ~113k / 4,998 / 5,000 | ~40 GB | ~20 GB | final runs on the DGX Spark only |
-
-Then, for any size, run step 2:
-
-```bash
-jupyter nbconvert --to notebook --execute --inplace eda/eda.ipynb
-```
-
-- **Download:** ~7 GB (+13 GB for `full`). Interrupted? Just run the same command again; finished downloads are skipped.
-- **Step 1** takes ~15 min (10k) to ~30 min (30k) after the download on a laptop. It extracts the images, fingerprints every image once to remove cross-split duplicates, and runs the checks. Re-runs are much faster: the fingerprints are cached.
-- **Step 2** takes ~8 min (10k) or ~16 min (30k) on a laptop CPU, and about an hour for `full`.
-- **Freeing disk:** add `--delete-zip` to step 1 to delete the big zips at the end.
-- **Switching size later:** run step 1 with the new size, then step 2 again. Step 1 rebuilds `data/coco/train/`, and step 2 rebuilds the cleaned captions and vocabulary.
-
-### 3. Check you have the right data
-
-- **Step 1** must end with `ALL CHECKS PASSED`, and the fingerprints it prints must match this table:
-
-| Split | Fingerprint |
-|---|---|
-| train, `30k` (default) | `bb749cb18143` |
-| train, `10k` | `d7c01b1138ee` |
-| train, `full` | printed by the script (it depends on duplicates found in `train2014`) |
-| val | `e7f4d744e6f3` |
-| test | `d2e58497f4f6` |
-
-- **Step 2** must finish without errors.
-- **Result:** you then have everything in `data/` (see [Data folder](#data-folder-not-pushed-to-github)).
-
-### On Google Colab
-
-```python
-!git clone <this-repo-url>
-%cd <repo-folder>
-!python prepare_data.py --train-size 10k        # or leave out --train-size for 30k
-!jupyter nbconvert --to notebook --execute --inplace eda/eda.ipynb
-```
-
-Pillow, numpy, pandas and the other libraries are already installed on Colab. Colab deletes files when the session ends, so copy `data/coco/` to Google Drive if you want to keep it.
-
-## What we did
-
-### 1. Data: COCO with the standard Karpathy split
-
-- **COCO** provides the photos plus 5 human-written captions per image, and object labels.
-- **The Karpathy split** is the train/val/test division used by almost every captioning and retrieval paper.
-
-| Split | Images | Source |
-|---|---:|---|
-| train | **30,496** | all Karpathy "restval" images (part of the Karpathy train pool), minus 8 cross-split duplicates |
-| val | 4,998 | official Karpathy val, minus 2 photos that are also in test |
-| test | 5,000 | official Karpathy test (all, untouched) |
-
-All 40,494 images come from one 6.6 GB download (COCO `val2014`).
-
-**Checks run by `prepare_data.py` every time:**
-- correct counts, and zero overlap between splits
-- every image file has its captions and object labels (matched by COCO image ID, which is also in the filename)
-- the captions match the official COCO file exactly
-- **no photo appears in two splits**: COCO contains a few photos uploaded twice under different IDs, and the Karpathy split puts 10 of them in two splits. The script detects them (image hash + pixel check) and drops the extra copy, keeping test untouched. The list is in `data/coco/removed_duplicates.json`.
-- the split fingerprints below match for everyone
-
-### Why this split (and not 80/10/10)
-
-- **Val and test are fixed benchmark sets,** not a percentage of our data. Keeping the official Karpathy 5k + 5k means our results can be compared directly with published papers, and 5,000 test images give stable scores.
-- **A random 80/10/10 split** of our own would make our results comparable to no paper.
-- **What matters is the size of the training set:**
-
-| `--train-size` | Train images | Ratio | Download | Use |
-|---|---:|---|---|---|
-| `10k` | 9,998 | 50 / 25 / 25 | 6.6 GB | quick experiments and debugging |
-| **`30k` (default)** | **30,496** | **≈ 75 / 12.5 / 12.5** | 6.6 GB | **current working set** |
-| `full` | 113,287 | ≈ 92 / 4 / 4 (paper standard) | + 13 GB (`train2014.zip`) | final runs on the DGX Spark |
-
-- The sets are **nested** (10k ⊂ 30k ⊂ full), so smaller-set results stay valid.
-- Switching sizes rebuilds `data/coco/train/`.
-- Moving from 10k to 30k halved the share of val captions containing an unknown word (20% → 10%).
-
-### 2. EDA on the raw data
-
-We analysed the data exactly as downloaded:
-
-- **Integrity:** counts, duplicate captions, captions shared across images.
-- **Text, full NLP statistics:**
-  - vocabulary size, type–token ratio, root TTR, MTLD
-  - **hapax and dis legomena**, the frequency spectrum, **Zipf's law** and **Heaps' law**
-  - caption, word and character lengths
-  - stopwords, n-grams, PMI collocations
-  - part-of-speech mix, lemmas, typos
-  - out-of-vocabulary rates, and vocabulary overlap between splits
-- **Images (all 40,494):** size, aspect ratio, colour mode, corruption, colour statistics, brightness, contrast, sharpness, and **duplicate images**.
-- **Objects:** the 80 COCO categories, and whether captions mention the objects in the image.
-
-### 3. Preprocessing
-
-The design follows the standard COCO captioning pipelines (Karpathy, ruotianluo, Show-Attend-Tell, CLIP and BLIP code).
-
-| | Steps | Why |
-|---|---|---|
-| **Text** | Unicode NFKC → lowercase → remove apostrophes → punctuation and hyphens to spaces → conservative typo correction (train-only, logged) → drop exact duplicate captions | Removes formatting noise that splits one word into many vocabulary entries |
-| **Kept on purpose** | Stopwords, all captions (quality is only flagged), original caption files | A caption model must generate stopwords; evaluation uses the original captions |
-| **Vocabulary** | Train only, words seen ≥ 5 times + `<pad> <start> <end> <unk>` = 5,718 tokens; max length 19 words | Standard thresholds, no val/test leakage |
-| **Images** | RGB → resize shorter side to 224 (bicubic) → centre-crop 224 → normalise (CLIP or ImageNet mean/std). Training: random resized crop + horizontal flip, except the 560 images whose captions mention left/right | CLIP/BLIP standard. Originals kept because different models need different sizes. |
-
-### 4. EDA on the cleaned data and comparison
-
-The **same statistics** were re-computed on the cleaned data. Highlights:
-
-| | Before | After |
+| Rank | SSIM | PSNR (dB) |
 |---|---:|---:|
-| Distinct words (train) | 27,588 | 14,469 (−48%) |
-| Hapax legomena | 12,862 | 5,117 (−60%) |
-| Vocabulary at min-freq 5 | 8,122 | 5,714 |
-| Val words unknown to the train vocabulary | 2.2% | 1.1% (−49%) |
-| Val captions with an unknown word | 17.9% | 10.3% |
-| Image sizes | 1,534 different | all 224×224×3, mean ≈ 0, std ≈ 1 |
+| 1 | 0.1810 ± 0.1140 | 9.27 ± 1.83 |
+| 2 | 0.1762 ± 0.1094 | 9.19 ± 1.81 |
+| 3 | 0.1762 ± 0.1081 | 9.12 ± 1.77 |
+| 4 | 0.1747 ± 0.1074 | 9.09 ± 1.76 |
+| 5 | 0.1730 ± 0.1052 | 9.07 ± 1.76 |
+| random baseline | 0.1515 ± 0.0780 | 8.53 ± 1.59 |
 
-Details: [`eda/before_vs_after.md`](eda/before_vs_after.md).
+No-reference BRISQUE (lower is better; **not** combined with SSIM/PSNR):
 
-### 5. Key findings
+| Group | BRISQUE |
+|---|---:|
+| rank 1 retrieved | 15.95 ± 11.77 |
+| rank 2 retrieved | 15.97 ± 12.01 |
+| rank 3 retrieved | 15.49 ± 11.35 |
+| rank 4 retrieved | 15.75 ± 11.50 |
+| rank 5 retrieved | 15.83 ± 11.63 |
+| all images | 15.90 ± 11.70 |
+| random baseline | 15.88 ± 11.68 |
 
-Full report: [`eda/report.md`](eda/report.md).
+Retrieved neighbours score above the random baseline on SSIM and PSNR, but both full-reference scores are low in absolute terms: the embedding space groups images by semantic content, not pixel appearance. BRISQUE is essentially flat across ranks, so it is reported separately and not used to praise or penalise the retrieval.
 
-- **Captions:** short (10.5 words), 45% stopwords, object-centric (37% nouns, 11% verbs). They mention big objects ~90% of the time and small ones only 33%.
-- **Images:** uniform (mostly 640 px, 4:3 or 3:2), 66 grayscale, none corrupt.
-- **Duplicates:** the original Karpathy split had **10 photos in two splits** (6 train↔val, 2 train↔test, 2 val↔test). They're now removed, and an independent re-check finds 0 cross-split duplicates.
+## Fine-tuning
 
-## Conceptual Captions (second dataset)
+`notebooks/01_fine_tune_retrieval.ipynb` adds a separate, reproducible fine-tuning workflow. It does **not** modify the zero-shot deliverable.
 
-**What it is:** Conceptual Captions (CC3M, Google, 2018) is image–caption pairs taken from the alt-text of web images.
-- **Splits:** train 3,318,333 · validation 15,840 · test hidden.
-- **Format:** one caption per image. Names are replaced by generic words ("actor", "person").
-- **Images:** only distributed as web links, and many have died since 2018.
-- **Our use:** the **validation set as an out-of-domain test** for models trained on COCO. This is the standard practice.
+### Method and why
 
-### How to run
+The 740M-parameter EmbeddingGemma 2 backbone stays **frozen**. Three residual adapters (image, document caption, query caption) are trained on cached 768-d backbone embeddings with a symmetric InfoNCE objective:
 
-Run this after the COCO steps, because the comparison uses the COCO results:
+- in-batch negatives;
+- four hard negatives per row, sampled from a top-32 frozen-image neighbour pool;
+- a small caption query→document auxiliary term;
+- a learnable temperature with its own learning rate;
+- adapter LR `3e-5` (one `1e-4` variant in the sweep) and temperature LR `1e-5`, with batch size 512, AdamW, cosine schedule, and early stopping.
+
+The adapters' final linear layer is zero-initialised, so a fresh adapter is exactly the identity and training starts at the zero-shot solution. The frozen identity model is scored as **epoch 0** and kept as a selection floor, so the selected checkpoint can never be worse than zero-shot on validation by construction. An earlier aggressive learning-rate schedule overfit inside one epoch; it was discarded and is disclosed in the results block below. Full-backbone fine-tuning is not practical here: the model has 740M parameters and the machine has 8 GB of VRAM, while the available training subset has 30,496 images. Adapter tuning is the largest update that fits the hardware and still uses the full available training subset. It is reported as **adapter fine-tuning**, not as full-backbone fine-tuning.
+
+### Data and leakage control
+
+| Split | Images | Captions | Use |
+|---|---:|---:|---|
+| train | 30,496 | 152,480 | adapter training |
+| validation | 4,998 | 24,990 | hyperparameter/checkpoint selection only |
+| test | 5,000 | 25,000 | final evaluation after selection |
+
+The pairwise COCO-id overlap is asserted to be zero in the notebook. Local caption JSON files occasionally contain six or seven captions for an image; the first five are kept so every split and the zero-shot baseline use the same 5-caption retrieval protocol. Test images or captions are never used for training or model selection.
+
+The 30,496-image training split is the remainder of COCO val2014 after holding out the 4,998 validation and 5,000 test images and removing near-duplicates across splits. It is a subset of the standard Karpathy train split, not the full ~113k-image Karpathy train set. The test evaluation is disjoint, but the adapter is trained on less data than the standard Karpathy protocol.
+
+### Artifacts
+
+The fine-tuning run writes:
+
+- `checkpoints/best_adapters.pt` — selected adapter state and full metadata;
+- `metrics/validation_sweep.json`, `metrics/test_metrics.json`, `metrics/comparison.json`;
+- `metrics/test_rankings.npz` — top-10 rankings for every test direction;
+- `figures/` — training curves, metric comparison, alignment histogram, qualitative panels;
+- `summary.json` and `README.md` inside `results/fine_tune_retrieval/full/`.
+
+The frozen-backbone embedding cache is shared across runs under `results/fine_tune_retrieval/embeddings/` and keyed by model, split, prompt, input order, dtype and device. The first run is dominated by encoding the 30,496 train images (roughly an hour on the RTX 4060 Laptop GPU); later runs reuse the cache. Adapter training itself is fast on the cached vectors — the five-configuration sweep completed in about 1.3 minutes of optimizer time here.
+
+<!-- FINE_TUNE_RESULTS_START -->
+### Results
+
+Selected run: **`hard_negatives_text_aux`**, best epoch 26, 4,728,580 trainable parameters (the frozen backbone is unchanged). The frozen identity model (validation score 0.6460) is included as epoch 0, so validation selection cannot fall below the zero-shot baseline.
+
+Model selection used the validation split only. The test numbers below come from the final validation-selected rerun; the test split was not used for training or hyperparameter choice.
+
+**Reading the metrics.** Image→Text has five relevant captions per image, so its R@1 is "any of five", not exact-caption accuracy; Text→Image is the strict single-positive direction; Text→Text uses four sibling captions and is an auxiliary diagnostic, not a standard COCO image–text benchmark. Raw R@k is not comparable across rows.
+
+| Direction | Metric | Zero-shot | Fine-tuned | Delta |
+|---|---:|---:|---:|---:|
+| Image → Text | R@1 | 0.7044 | 0.7222 | +0.0178 |
+| Image → Text | R@5 | 0.8852 | 0.9124 | +0.0272 |
+| Image → Text | R@10 | 0.9372 | 0.9540 | +0.0168 |
+| Image → Text | mAP@10 | 0.4997 | 0.5366 | +0.0369 |
+| Text → Image | R@1 | 0.5765 | 0.5774 | +0.0009 |
+| Text → Image | R@5 | 0.8028 | 0.8137 | +0.0108 |
+| Text → Image | R@10 | 0.8706 | 0.8825 | +0.0119 |
+| Text → Image | mAP@10 | 0.6728 | 0.6780 | +0.0052 |
+| Text → Text | R@1 | 0.4284 | 0.4684 | +0.0399 |
+| Text → Text | R@5 | 0.6538 | 0.6855 | +0.0316 |
+| Text → Text | R@10 | 0.7434 | 0.7690 | +0.0255 |
+| Text → Text | mAP@10 | 0.3058 | 0.3454 | +0.0396 |
+
+Paired bootstrap over test queries (2,000 resamples per direction, fine-tuned vs the recomputed frozen model on identical cached inputs):
+
+| Direction | Delta | 95% CI | P(improved) |
+|---|---:|---:|---:|
+| Image → Text R@1 | +0.0158 | [+0.0036, +0.0276] | 0.993 |
+| Text → Image R@1 | +0.0005 | [-0.0040, +0.0050] | 0.572 |
+| Text → Text R@1 | +0.0373 | [+0.0331, +0.0416] | 1.000 |
+
+The table uses the published zero-shot baseline for continuity with the zero-shot deliverable. The paired bootstrap uses the frozen model recomputed on the same test cache (I2T R@1 0.7064, T2I R@1 0.5768, T2T R@1 0.4311), so its deltas are slightly smaller and are the like-for-like comparison.
+
+Alignment after fine-tuning: paired image/caption cosine 0.6525 vs shuffled 0.0005; caption query/document 0.9471. Image → Image has no COCO ground-truth neighbour labels, so it is reported only as cosine statistics (top-1 0.6679, top-5 0.6084).
+
+**Run history.** An initial high-learning-rate sweep collapsed on validation (every configuration peaked at epoch 1 and underperformed the frozen model) and was discarded; none of its numbers are reported here. That discarded run had already touched the test split, so the final evaluation is the second test pass in this project, but it is the only pass for the reported artifact. The final sweep uses the stable low-LR regime and the epoch-0 identity floor described above.
+
+Full table, validation sweep, checkpoint, ranking dumps and figures: `results/fine_tune_retrieval/full/`. The executed workflow is `notebooks/01_fine_tune_retrieval.ipynb`.
+<!-- FINE_TUNE_RESULTS_END -->
+
+## Setup
+
+The environment is managed by `uv`; `pyproject.toml` and `uv.lock` are the source of truth:
 
 ```bash
-pip install pyarrow                   # in addition to the libraries above
-python prepare_cc.py                  # ~20 min: validation images + captions, train captions (text only)
-jupyter nbconvert --to notebook --execute --inplace eda/cc_eda.ipynb   # ~5-10 min
+uv sync
 ```
 
-- **Download:** ~360 MB of caption files plus ~1.4 GB of images.
-- **Check:** the script must end with `ALL CHECKS PASSED`.
-- **Interrupted?** Just run it again: finished images are kept, and known dead links aren't retried (`--retry-failed` retries them).
-- **Teammates' numbers may differ slightly:** links keep dying, so a teammate may get a few images fewer than our 10,038. `data/cc/val/download_log.csv` records what was fetched and why each failure happened.
+This creates `.venv` with Python 3.12 and the pinned CUDA 13.0 build of PyTorch (2.11.0). Register the project kernel once so editors cannot fall back to a system Python:
 
-### Key results
-
-Full report: [`eda/cc_report.md`](eda/cc_report.md).
-
-| | COCO | Conceptual Captions |
-|---|---:|---:|
-| Images analysed | 40,494 | 10,038 (63% of validation links still work) |
-| Captions per image | 5 | 1 |
-| Mean caption length (words) | 10.5 | 9.6 |
-| Lexical diversity (MTLD) | 25 | 154 |
-| Training vocabulary | 5,718 | 26,990 |
-| Val captions with a word the **other** dataset's vocabulary doesn't know | 6.9% | **64.3%** |
-| Duplicate images shared with the other dataset | 0 | 0 |
-
-- **One-sided domain gap:** CC's vocabulary covers COCO, but COCO's doesn't cover CC, so a COCO-only model will struggle on web images.
-- **CC is web text,** not descriptions: stock-photo language ("isolated on a white background"), generic names ("actor attends the premiere"), and some machine-generated alt-text.
-- **CC preprocessing changes little:** captions are already lowercased and tokenised, so the main step is removing punctuation tokens. The vocabulary follows the CC paper's settings and is built from all 3.3M train captions.
-
-## Data folder (not pushed to GitHub)
-
+```bash
+uv run python -m ipykernel install --user --name mmrcs-week3 --display-name "Python 3.12 (MMRCS Week 3)"
 ```
+
+Then run either notebook through `uv`:
+
+```bash
+uv run jupyter lab notebooks/00_zero_shot_retrieval.ipynb
+uv run jupyter lab notebooks/01_fine_tune_retrieval.ipynb
+
+# or headlessly
+uv run python -m nbconvert --to notebook --execute --inplace \
+  notebooks/00_zero_shot_retrieval.ipynb \
+  --ExecutePreprocessor.timeout=7200
+
+uv run python -m nbconvert --to notebook --execute --inplace \
+  notebooks/01_fine_tune_retrieval.ipynb \
+  --ExecutePreprocessor.timeout=14400
+```
+
+The first fine-tuning run encodes the frozen backbone once. That cache can also be built directly, with resumable chunks:
+
+```bash
+uv run python src/precompute_fine_tune_embeddings.py --splits train,val,test \
+  --image-batch-size 32 --image-chunk-size 128
+```
+
+The 128-image chunks and batch size 32 keep peak host memory low enough for a 16 GB laptop. The job is resumable, so if it is interrupted it continues from the last saved chunk; the notebook refuses to start while the job holds `embeddings/.precompute.lock`.
+
+The workspace settings in `.vscode/settings.json` point VS Code at `.venv` and hide the parent/system Python environments. Select the kernel **Python 3.12 (MMRCS Week 3)** (`mmrcs-week3`) from the kernel picker and restart the kernel after `uv sync`; otherwise the notebook may run under a system Python that does not have `datasets`, `torch`, or the other dependencies.
+
+Results were produced with Python 3.12.7, PyTorch 2.11.0 (CUDA 13.0), torchvision 0.26.0, Transformers 5.23.0, Sentence-Transformers 6.3.0, `datasets` 5.2.0, `piq` 0.8.0, and scikit-image 0.26.0 on an NVIDIA GeForce RTX 4060 Laptop GPU (8 GB).
+
+## Reproducing the run
+
+The materialised dataset is already in `data/zero_shot/zero_shot_images_5k_test/`. If it is missing, rebuild it once:
+
+```bash
+uv run python src/materialise_coco_dataset.py
+```
+
+The CLI downloads `yerevann/coco-karpathy` split `test`, casts `url` to `datasets.Image()`, keeps the first five captions of every row, writes the decoded images back as bytes, and saves a self-contained local dataset. Ten raw rows carry six captions; trimming them gives exactly **5,000 × 5 = 25,000** captions.
+
+Then execute the notebook. The run:
+
+- encodes all 5,000 images and 25,000 captions on CUDA in bfloat16, with no quantization;
+- caches image/caption embeddings, rankings, thumbnails, BRISQUE, and SSIM/PSNR tables under `results/zero_shot_retrieval/full/`;
+- renders four qualitative retrieval panels **before** computing evaluation metrics;
+- writes `metrics.json`, `i2i_quality_summary.json`, `quality/i2i_quality_pairs.csv`, `quality/brisque_per_image.csv`, seven figures, and a compact `README.md`.
+
+The first run is dominated by encoding 5,000 images (roughly 15–20 minutes on the RTX 4060 Laptop GPU). Later runs reuse the caches. Changing the model, inputs or their order, prompt, `max_seq_length`, dtype, or device invalidates the embedding caches; changing `TOP_K` or `exclude_self` invalidates the ranking caches.
+
+On Windows, materialisation runs in `src/materialise_coco_dataset.py` rather than directly in a notebook cell. A notebook cannot safely start `datasets.map(num_proc=16)` because child processes re-import the notebook; the CLI has a proper `if __name__ == "__main__":` guard.
+
+## Data layout
+
+`data/` is git-ignored.
+
+```text
 data/
-├── coco/
-│   ├── train/                    30,496 images (default)
-│   │   ├── images/               the photos (COCO_val2014_<id>.jpg), original, untouched
-│   │   ├── captions.json         original captions (5+ per image)  ← use for evaluation
-│   │   ├── captions_clean.json   cleaned captions + tokens          ← use for training
-│   │   └── objects.json          labelled objects per image
-│   ├── val/                      4,998 images  (same files)
-│   ├── test/                     5,000 images  (same files)
-│   ├── vocab.json                vocabulary (train only)
-│   ├── preprocess_config.json    every text/image preprocessing setting
-│   ├── removed_duplicates.json   the 10 cross-split duplicate photos that were dropped
-│   └── analysis/                 spelling corrections, duplicate images, caption flags, image info
-├── cc/                           Conceptual Captions
-│   ├── val/
-│   │   ├── images/               downloaded validation images (cc_val_<row>.<ext>)
-│   │   ├── captions.json         one caption per downloaded image
-│   │   ├── captions_clean.json   cleaned captions + tokens
-│   │   ├── all_captions.json     all 15,840 validation captions (incl. dead links)
-│   │   └── download_log.csv      status of every link
-│   ├── train_captions.txt        all 3,318,333 train captions (text only)
-│   ├── vocab.json, preprocess_config.json
-│   └── analysis/
-└── downloads/                    original downloaded files (can be deleted)
+├── coco/                                           earlier COCO splits
+│   ├── train/  val/  test/                         images, captions, objects
+│   ├── retrieval/subset_10_classes.json
+│   ├── analysis/                                   week-1 EDA tables
+│   ├── vocab.json  preprocess_config.json
+│   └── removed_duplicates.json
+└── zero_shot/                                      week-3 dataset
+    ├── zero_shot_images_5k_test/                   materialised Arrow dataset
+    └── zero_shot_images_5k_test.meta.json          source counts and fingerprints
 ```
 
-- `prepare_data.py` creates `images/`, `captions.json`, `objects.json` and `removed_duplicates.json`.
-- `eda/eda.ipynb` creates the rest, so re-run it after switching train size.
-- Every file lists images in the same order, matched by COCO image ID.
+Only `data/zero_shot/zero_shot_images_5k_test/` is read by the notebook. `data/coco/` is retained from the earlier project stage and can be deleted if the space is needed.

@@ -1,0 +1,37 @@
+{
+  "Image → Text": {
+    "R@1": 0.7112,
+    "R@5": 0.8984,
+    "R@10": 0.9476,
+    "mAP@K": 0.5246442380952382,
+    "mean_relevant": 5.0,
+    "num_queries": 5000
+  },
+  "Text → Image": {
+    "R@1": 0.56504,
+    "R@5": 0.80636,
+    "R@10": 0.8776,
+    "mAP@K": 0.6682863650793652,
+    "mean_relevant": 1.0,
+    "num_queries": 25000
+  },
+  "Text → Text": {
+    "R@1": 0.4626,
+    "R@5": 0.68064,
+    "R@10": 0.76612,
+    "mAP@K": 0.3416952023809524,
+    "mean_relevant": 4.0,
+    "num_queries": 25000
+  },
+  "alignment": {
+    "paired_image_caption_cosine": 0.6585320830345154,
+    "shuffled_image_caption_cosine": 0.009071944281458855,
+    "query_document_cosine": 0.9358024001121521
+  },
+  "Image → Image": {
+    "num_queries": 5000,
+    "mean_top1_cosine": 0.681955099105835,
+    "mean_top5_cosine": 0.6229018568992615,
+    "note": "No ground-truth neighbour labels; never reported as Recall."
+  }
+}

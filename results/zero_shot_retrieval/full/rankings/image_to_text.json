@@ -1,0 +1,12 @@
+{
+  "fingerprint": "2a705d50dfcc5979f47ea04a43c5fe88742758a24ad03c2034be91fe8753cafa",
+  "payload": {
+    "cache_version": 1,
+    "name": "image_to_text",
+    "query_fingerprint": "9e9ded115ea908338d10a72703016fe6a631c1cd671418383d4ba00183ffd873",
+    "gallery_fingerprint": "d75a5630b276852b8b7c58f14029b03fd95b063690c2d8db01018af5db730d27",
+    "k": 10,
+    "exclude_self": false,
+    "score": "cosine similarity (float32)"
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "fingerprint": "d75a5630b276852b8b7c58f14029b03fd95b063690c2d8db01018af5db730d27",
+  "payload": {
+    "cache_version": 1,
+    "model": {
+      "model_id": "google/embeddinggemma-2",
+      "model_name_or_path": "google/embeddinggemma-2",
+      "embedding_dim": 768,
+      "max_seq_length": 512,
+      "config": {
+        "model_type": "embedding_gemma2",
+        "architectures": [
+          "EmbeddingGemma2Model"
+        ]
+      },
+      "prompt_names": [
+        "BitextMining",
+        "Classification",
+        "Clustering",
+        "CodeRetrieval",
+        "Document",
+        "FactChecking",
+        "InstructionRetrieval",
+        "MultilabelClassification",
+        "PairClassification",
+        "QuestionAnswering",
+        "Reranking",
+        "Retrieval",
+        "Retrieval-document",
+        "Retrieval-query",
+        "STS",
+        "SearchQuery",
+        "SentenceSimilarity",
+        "Summarization",
+        "document",
+        "query"
+      ],
+      "prompts_sha256": "cc7dad6fdc55d235cacbd9901a2c0a34a3c8699d90e59f8aa47b59c900f8ff50"
+    },
+    "kind": "text",
+    "count": 25000,
+    "input_sha256": "90525607869608860cf7253259383e4e1875c883b2365640e6cb97b7c859238a",
+    "order": "caption row-major order (image 0 captions 1-5, image 1 captions 1-5, ...)",
+    "prompt_name": "Document",
+    "prompt_prefix": "title: none | text: ",
+    "max_seq_length": 512,
+    "dtype": "bfloat16",
+    "device": "cuda",
+    "normalised_in_float32": true,
+    "cache_implementation": "numpy-npy-v1"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "cache_version": 1,
+  "kind": "hard_negatives",
+  "k": 32,
+  "image_fingerprint": "3490182a42ab8705327227288d7c4ce778907136c646ca2a39164894d76ea100",
+  "count": 30496,
+  "order": "row order of the train split; self excluded",
+  "metric": "cosine on frozen image embeddings"
+}

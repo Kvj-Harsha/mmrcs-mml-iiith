@@ -1,0 +1,18 @@
+{
+ "phase": "train",
+ "epoch": 2,
+ "epochs": 5,
+ "step": 50,
+ "steps": 2010,
+ "pct_epoch": 2.5,
+ "images_seen": 1200,
+ "images_total": 48227,
+ "loss": 2.0226,
+ "lr": 4.6786426626595294e-05,
+ "images_per_s": 12.37,
+ "elapsed_s": 97.0,
+ "eta_epoch_s": 3801.8,
+ "best_epoch": 1,
+ "best_cider": 0.9464,
+ "updated_at": "2026-11-27 23:29:21"
+}

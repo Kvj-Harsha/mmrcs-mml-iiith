@@ -1,0 +1,15 @@
+{
+  "fingerprint": "004b8801c382da136ce257317b67619b7c7f71e0d6f2de4c01fd1783a9ee7392",
+  "payload": {
+    "cache_version": 1,
+    "implementation": "piq 0.8.0 BRISQUE",
+    "count": 5000,
+    "size": 256,
+    "data_range": 1.0,
+    "colour_space": "RGB",
+    "higher_is_better": false,
+    "reference_free": true,
+    "dataset_fingerprint": "b1be05daa223c3cc",
+    "thumbnail_size": 256
+  }
+}
