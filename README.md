@@ -1,385 +1,149 @@
-# Multimodal Media Retrieval and Captioning
+# Multimodal Media Retrieval and Captioning — Abhishek's Experiments (`abhishek` branch)
 
-IIITH capstone project (CV-06).
+IIITH Capstone Project (CV-06) — [Problem Statement](problem-statement.md)
 
-![Model](https://img.shields.io/badge/model-CLIP%20ViT--B%2F32-blue)
-![Task](https://img.shields.io/badge/task-image%E2%86%94text%20retrieval-informational)
-![Test rsum](https://img.shields.io/badge/test%20rsum-397.1%20%E2%86%92%20447.1-brightgreen)
-![Data](https://img.shields.io/badge/data-COCO%2010K%20(5K%20%2F%202K%20%2F%203K)-orange)
-![Seeds](https://img.shields.io/badge/fine--tuning-3%20seeds-lightgrey)
-![Notebooks](https://img.shields.io/badge/notebooks-2-lightgrey)
+This branch contains all executed Kaggle notebooks, outputs, plots, and benchmark comparisons for **COCO 2017** exploratory data analysis, **CLIP ViT-B/32** Top-50 retrieval and fine-tuning, **CLIP RN50** 10K retrieval & multi-label evaluation, **BLIP** image captioning fine-tuning, and **SigLIP / Multi-Label Soft-SigLIP** loss ablations.
 
-Given an image, find matching captions. Given text, find matching images. Generate captions for images that have none.
+> **Note:** All notebooks are committed with their full executed outputs and inline plots so results render directly on GitHub.
 
-Problem statement: [problem-statement.md](problem-statement.md)
+---
 
-## Repository
+## Repository Structure
 
-| Path | What it is |
+### 1. [`eda/`](eda/) — COCO 2017 Exploratory Data Analysis & Manifests
+| Notebook | What it does |
 |---|---|
-| `prepare_data.py` | Downloads COCO and builds the train/val/test split (step 1) |
-| `eda/eda.ipynb` | Raw EDA → preprocessing → clean EDA → comparison (step 2) |
-| `eda/report.md` | **Full data report**: findings and figures |
-| `eda/before_vs_after.md` | **Before vs after preprocessing** comparison |
-| `eda/eda_utils.py` | Analysis functions shared by both notebooks (same statistics for COCO and CC) |
-| `prepare_cc.py` | Downloads Conceptual Captions: validation images + captions, train captions (text only) |
-| `eda/cc_eda.ipynb` | Conceptual Captions: raw EDA → preprocessing → clean EDA → comparison with COCO |
-| `eda/cc_report.md` | **Conceptual Captions report**, including COCO vs CC |
-| `eda/figures/` | All plots used in the reports (`cc_*` and `coco_vs_cc_*` for Conceptual Captions) |
-| `eda/summary_raw.json`, `eda/summary_clean.json`, `eda/comparison.csv` | All COCO numbers, machine-readable |
-| `eda/cc_summary_raw.json`, `eda/cc_summary_clean.json`, `eda/cc_comparison.csv`, `eda/coco_vs_cc.csv` | All CC numbers |
-| `clip-10k-task/notebooks/coco10k_clip_zeroshot_vs_finetuned.ipynb` | **Main notebook** of the 10K CLIP task: cleaned split, zero-shot vs fine-tuned CLIP, every metric ([results](#10k-coco-clip-task-zero-shot-vs-fine-tuned-retrieval)) |
-| `clip-10k-task/notebooks/coco10k_clip_live_demo.ipynb` | **Live-demo notebook**: type a caption or upload a photo and compare both models side by side (offline, CPU) |
-| `clip-10k-task/task10k/` | Code behind both notebooks: cleaning, split, zero-shot, fine-tuning, metrics, report tables |
+| [`eda/coco-2017-eda.ipynb`](eda/coco-2017-eda.ipynb) | Disjoint image-ID subset design (`20K` train / `2K` val / `8K` captioned held-out test / `8K` unlabeled official test demo), caption integrity & duplicate audit, vocabulary/Zipf analysis, image geometry & visual quality diagnostics |
+| [`eda/latest-eda.ipynb`](eda/latest-eda.ipynb) | **Notebook 01 (Export-Ready Multi-Label EDA):** Full `train2017` (`118,287` images) & `val2017` (`5,000` images) 80-class multi-label analysis, co-occurrence & Jaccard matrices, 20%/60%/20% Head/Middle/Tail split, bounding-box size breakdown, and `Top-30` / `Top-40` / `Top-50` manifest exports |
 
-## Quick start (for teammates)
-
-Everyone runs the same commands and gets **exactly the same data**. There are two steps:
-1. **Download and split:** `prepare_data.py`.
-2. **Clean and build the vocabulary:** run the notebook. This also regenerates the EDA.
-
-### 1. Get the code and install the libraries
-
-```bash
-git clone <this-repo-url>
-cd <repo-folder>
-pip install pillow numpy pandas matplotlib seaborn scipy scikit-learn nltk jupyter
-```
-
-You need Python 3.9 or newer.
-
-### 2. Pick a training-set size and run both steps
-
-Val and test are always the same official sets. Only the training set changes.
-
-| Size | Command (step 1) | Train / val / test | Disk during setup | Disk after `--delete-zip` | When to use |
-|---|---|---|---|---|---|
-| **30k (default)** | `python prepare_data.py` | 30,496 / 4,998 / 5,000 | ~14 GB | ~7 GB | normal work, **use this unless told otherwise** |
-| 10k | `python prepare_data.py --train-size 10k` | 9,998 / 4,998 / 5,000 | ~11 GB | ~4 GB | quick tests on a weak laptop |
-| full | `python prepare_data.py --train-size full` | ~113k / 4,998 / 5,000 | ~40 GB | ~20 GB | final runs on the DGX Spark only |
-
-Then, for any size, run step 2:
-
-```bash
-jupyter nbconvert --to notebook --execute --inplace eda/eda.ipynb
-```
-
-- **Download:** ~7 GB (+13 GB for `full`). Interrupted? Just run the same command again; finished downloads are skipped.
-- **Step 1** takes ~15 min (10k) to ~30 min (30k) after the download on a laptop. It extracts the images, fingerprints every image once to remove cross-split duplicates, and runs the checks. Re-runs are much faster: the fingerprints are cached.
-- **Step 2** takes ~8 min (10k) or ~16 min (30k) on a laptop CPU, and about an hour for `full`.
-- **Freeing disk:** add `--delete-zip` to step 1 to delete the big zips at the end.
-- **Switching size later:** run step 1 with the new size, then step 2 again. Step 1 rebuilds `data/coco/train/`, and step 2 rebuilds the cleaned captions and vocabulary.
-
-### 3. Check you have the right data
-
-- **Step 1** must end with `ALL CHECKS PASSED`, and the fingerprints it prints must match this table:
-
-| Split | Fingerprint |
+### 2. [`clip/`](clip/) — CLIP ViT-B/32 Top-50 Retrieval Pipeline (`openai/clip-vit-base-patch32`)
+| Notebook | What it does |
 |---|---|
-| train, `30k` (default) | `bb749cb18143` |
-| train, `10k` | `d7c01b1138ee` |
-| train, `full` | printed by the script (it depends on duplicates found in `train2014`) |
-| val | `e7f4d744e6f3` |
-| test | `d2e58497f4f6` |
+| [`clip/02_clip_vit_b32_baseline.ipynb`](clip/02_clip_vit_b32_baseline.ipynb) | **Notebook 02:** Zero-shot `openai/clip-vit-base-patch32` (`512-d`) retrieval baseline on Top-50 val (`4,520` images / `22,612` captions) across I→T, T→I, and shared-label I→I |
+| [`clip/03_clip_similarity_threshold_analysis.ipynb`](clip/03_clip_similarity_threshold_analysis.ipynb) | **Notebook 03:** Cosine similarity threshold sweep (`0.05`–`0.50`, 71 steps) analyzing precision-recall-F1 trade-offs and positive vs negative score distributions |
+| [`clip/04_clip_classwise_multilabel_eval.ipynb`](clip/04_clip_classwise_multilabel_eval.ipynb) | **Notebook 04:** Full `4,520 × 4,520` multi-label I→I evaluation (`1+` shared, `2+` shared, Jaccard ≥ `0.5`), Head/Middle/Tail class-wise breakdown, and frequent class-pair retrieval |
+| [`clip/05_clip_vit_b32_2epoch_finetuning.ipynb`](clip/05_clip_vit_b32_2epoch_finetuning.ipynb) | **Notebook 05:** 2-epoch full fine-tuning of `openai/clip-vit-base-patch32` on Top-50 train (`107,518` images) with paired validation comparison |
 
-- **Step 2** must finish without errors.
-- **Result:** you then have everything in `data/` (see [Data folder](#data-folder-not-pushed-to-github)).
-
-### On Google Colab
-
-```python
-!git clone <this-repo-url>
-%cd <repo-folder>
-!python prepare_data.py --train-size 10k        # or leave out --train-size for 30k
-!jupyter nbconvert --to notebook --execute --inplace eda/eda.ipynb
-```
-
-Pillow, numpy, pandas and the other libraries are already installed on Colab. Colab deletes files when the session ends, so copy `data/coco/` to Google Drive if you want to keep it.
-
-## What we did
-
-### 1. Data: COCO with the standard Karpathy split
-
-- **COCO** provides the photos plus 5 human-written captions per image, and object labels.
-- **The Karpathy split** is the train/val/test division used by almost every captioning and retrieval paper.
-
-| Split | Images | Source |
-|---|---:|---|
-| train | **30,496** | all Karpathy "restval" images (part of the Karpathy train pool), minus 8 cross-split duplicates |
-| val | 4,998 | official Karpathy val, minus 2 photos that are also in test |
-| test | 5,000 | official Karpathy test (all, untouched) |
-
-All 40,494 images come from one 6.6 GB download (COCO `val2014`).
-
-**Checks run by `prepare_data.py` every time:**
-- correct counts, and zero overlap between splits
-- every image file has its captions and object labels (matched by COCO image ID, which is also in the filename)
-- the captions match the official COCO file exactly
-- **no photo appears in two splits**: COCO contains a few photos uploaded twice under different IDs, and the Karpathy split puts 10 of them in two splits. The script detects them (image hash + pixel check) and drops the extra copy, keeping test untouched. The list is in `data/coco/removed_duplicates.json`.
-- the split fingerprints below match for everyone
-
-### Why this split (and not 80/10/10)
-
-- **Val and test are fixed benchmark sets,** not a percentage of our data. Keeping the official Karpathy 5k + 5k means our results can be compared directly with published papers, and 5,000 test images give stable scores.
-- **A random 80/10/10 split** of our own would make our results comparable to no paper.
-- **What matters is the size of the training set:**
-
-| `--train-size` | Train images | Ratio | Download | Use |
-|---|---:|---|---|---|
-| `10k` | 9,998 | 50 / 25 / 25 | 6.6 GB | quick experiments and debugging |
-| **`30k` (default)** | **30,496** | **≈ 75 / 12.5 / 12.5** | 6.6 GB | **current working set** |
-| `full` | 113,287 | ≈ 92 / 4 / 4 (paper standard) | + 13 GB (`train2014.zip`) | final runs on the DGX Spark |
-
-- The sets are **nested** (10k ⊂ 30k ⊂ full), so smaller-set results stay valid.
-- Switching sizes rebuilds `data/coco/train/`.
-- Moving from 10k to 30k halved the share of val captions containing an unknown word (20% → 10%).
-
-### 2. EDA on the raw data
-
-We analysed the data exactly as downloaded:
-
-- **Integrity:** counts, duplicate captions, captions shared across images.
-- **Text, full NLP statistics:**
-  - vocabulary size, type–token ratio, root TTR, MTLD
-  - **hapax and dis legomena**, the frequency spectrum, **Zipf's law** and **Heaps' law**
-  - caption, word and character lengths
-  - stopwords, n-grams, PMI collocations
-  - part-of-speech mix, lemmas, typos
-  - out-of-vocabulary rates, and vocabulary overlap between splits
-- **Images (all 40,494):** size, aspect ratio, colour mode, corruption, colour statistics, brightness, contrast, sharpness, and **duplicate images**.
-- **Objects:** the 80 COCO categories, and whether captions mention the objects in the image.
-
-### 3. Preprocessing
-
-The design follows the standard COCO captioning pipelines (Karpathy, ruotianluo, Show-Attend-Tell, CLIP and BLIP code).
-
-| | Steps | Why |
-|---|---|---|
-| **Text** | Unicode NFKC → lowercase → remove apostrophes → punctuation and hyphens to spaces → conservative typo correction (train-only, logged) → drop exact duplicate captions | Removes formatting noise that splits one word into many vocabulary entries |
-| **Kept on purpose** | Stopwords, all captions (quality is only flagged), original caption files | A caption model must generate stopwords; evaluation uses the original captions |
-| **Vocabulary** | Train only, words seen ≥ 5 times + `<pad> <start> <end> <unk>` = 5,718 tokens; max length 19 words | Standard thresholds, no val/test leakage |
-| **Images** | RGB → resize shorter side to 224 (bicubic) → centre-crop 224 → normalise (CLIP or ImageNet mean/std). Training: random resized crop + horizontal flip, except the 560 images whose captions mention left/right | CLIP/BLIP standard. Originals kept because different models need different sizes. |
-
-### 4. EDA on the cleaned data and comparison
-
-The **same statistics** were re-computed on the cleaned data. Highlights:
-
-| | Before | After |
-|---|---:|---:|
-| Distinct words (train) | 27,588 | 14,469 (−48%) |
-| Hapax legomena | 12,862 | 5,117 (−60%) |
-| Vocabulary at min-freq 5 | 8,122 | 5,714 |
-| Val words unknown to the train vocabulary | 2.2% | 1.1% (−49%) |
-| Val captions with an unknown word | 17.9% | 10.3% |
-| Image sizes | 1,534 different | all 224×224×3, mean ≈ 0, std ≈ 1 |
-
-Details: [`eda/before_vs_after.md`](eda/before_vs_after.md).
-
-### 5. Key findings
-
-Full report: [`eda/report.md`](eda/report.md).
-
-- **Captions:** short (10.5 words), 45% stopwords, object-centric (37% nouns, 11% verbs). They mention big objects ~90% of the time and small ones only 33%.
-- **Images:** uniform (mostly 640 px, 4:3 or 3:2), 66 grayscale, none corrupt.
-- **Duplicates:** the original Karpathy split had **10 photos in two splits** (6 train↔val, 2 train↔test, 2 val↔test). They're now removed, and an independent re-check finds 0 cross-split duplicates.
-
-## Conceptual Captions (second dataset)
-
-**What it is:** Conceptual Captions (CC3M, Google, 2018) is image–caption pairs taken from the alt-text of web images.
-- **Splits:** train 3,318,333 · validation 15,840 · test hidden.
-- **Format:** one caption per image. Names are replaced by generic words ("actor", "person").
-- **Images:** only distributed as web links, and many have died since 2018.
-- **Our use:** the **validation set as an out-of-domain test** for models trained on COCO. This is the standard practice.
-
-### How to run
-
-Run this after the COCO steps, because the comparison uses the COCO results:
-
-```bash
-pip install pyarrow                   # in addition to the libraries above
-python prepare_cc.py                  # ~20 min: validation images + captions, train captions (text only)
-jupyter nbconvert --to notebook --execute --inplace eda/cc_eda.ipynb   # ~5-10 min
-```
-
-- **Download:** ~360 MB of caption files plus ~1.4 GB of images.
-- **Check:** the script must end with `ALL CHECKS PASSED`.
-- **Interrupted?** Just run it again: finished images are kept, and known dead links aren't retried (`--retry-failed` retries them).
-- **Teammates' numbers may differ slightly:** links keep dying, so a teammate may get a few images fewer than our 10,038. `data/cc/val/download_log.csv` records what was fetched and why each failure happened.
-
-### Key results
-
-Full report: [`eda/cc_report.md`](eda/cc_report.md).
-
-| | COCO | Conceptual Captions |
-|---|---:|---:|
-| Images analysed | 40,494 | 10,038 (63% of validation links still work) |
-| Captions per image | 5 | 1 |
-| Mean caption length (words) | 10.5 | 9.6 |
-| Lexical diversity (MTLD) | 25 | 154 |
-| Training vocabulary | 5,718 | 26,990 |
-| Val captions with a word the **other** dataset's vocabulary doesn't know | 6.9% | **64.3%** |
-| Duplicate images shared with the other dataset | 0 | 0 |
-
-- **One-sided domain gap:** CC's vocabulary covers COCO, but COCO's doesn't cover CC, so a COCO-only model will struggle on web images.
-- **CC is web text,** not descriptions: stock-photo language ("isolated on a white background"), generic names ("actor attends the premiere"), and some machine-generated alt-text.
-- **CC preprocessing changes little:** captions are already lowercased and tokenised, so the main step is removing punctuation tokens. The vocabulary follows the CC paper's settings and is built from all 3.3M train captions.
-
-## 10K COCO CLIP task: zero-shot vs fine-tuned retrieval
-
-**Question:** how much does fine-tuning on a small, cleaned, class-balanced COCO set improve CLIP for **image → text** and **text → image** retrieval?
-
-**Answer:** retrieval rsum on the held-out test set goes from **397.1 to 447.1 ± 0.8** (out of 600). Text → image gains the most. Notebooks: [main](clip-10k-task/notebooks/coco10k_clip_zeroshot_vs_finetuned.ipynb) · [live demo](clip-10k-task/notebooks/coco10k_clip_live_demo.ipynb).
-
-### Setup
-
-| | |
+### 3. [`clip-experiments/`](clip-experiments/) — CLIP RN50 10K Fine-Tuning & Deep Metric Suite (`RN50-quickgelu`)
+| Notebook | What it does |
 |---|---|
-| **Model** | CLIP ViT-B/32 (`openai/clip-vit-base-patch32`), shared 512-d image-text space, cosine similarity |
-| **Data** | A cleaned 10K COCO 2017 split with 5 human captions per image: **train 5,000** (class-balanced, Gini 0.082 against 0.496 for a random draw), **validation 2,000**, **test 3,000** (natural class mix, never trained on). Cleaning: 123,287 COCO images examined, 118,361 candidates kept. |
-| **Test protocol** | Image → text: each photo is ranked against all **15,000** test captions (5 are correct). Text → image: each caption is ranked against all **3,000** photos (1 is correct). Zero-shot and fine-tuned use the same test set, gallery and metric code. |
-| **Fine-tuning** | Contrastive loss where all 5 captions of a photo count as matches. AdamW, weight decay 0.1, cosine schedule with 10% warm-up, bf16, batch 64, **lr 1e-6**, up to 10 epochs, stop after 2 epochs without a validation gain, best-validation epoch kept. Seeds 0, 1, 2 (best epochs 6, 8, 6). |
-| **Why CLIP, not BLIP** | BLIP was pretrained on COCO train images, so its "before" score would not be zero-shot. CLIP's web data is private and cannot be proven COCO-free; this is stated as a limit below. |
+| [`clip-experiments/01_clip_rn50_finetuning.ipynb`](clip-experiments/01_clip_rn50_finetuning.ipynb) | 10-epoch InfoNCE fine-tuning of OpenAI `RN50-quickgelu` (`open_clip`, `1024-d`) on a disjoint 10K COCO 2017 split (`5,000` train / `2,000` val / `3,000` test), full I→T & T→I test metrics, and qualitative retrieval panels |
+| [`clip-experiments/02_clip_rn50_multilabel_and_threshold_metrics.ipynb`](clip-experiments/02_clip_rn50_multilabel_and_threshold_metrics.ipynb) | Deep evaluation of the fine-tuned RN50 checkpoint vs zero-shot on the `3,000`-image test set: multi-label T2I/Jaccard NDCG, Head/Middle/Tail class-wise metrics, object-pair retrieval, global PR-AP/ROC-AUC, and threshold calibration |
 
-### Results (test set)
+### 4. [`blip/`](blip/) — BLIP Image Captioning (`Salesforce/blip-image-captioning-base`)
+| Notebook | What it does |
+|---|---|
+| [`blip/blip_coco_captioning.ipynb`](blip/blip_coco_captioning.ipynb) | Pretrained vs 3-epoch fine-tuned BLIP (`224.0M` params) on the identical 10K COCO split (`5K / 2K / 3K`), evaluated with BLEU-1–4, METEOR, ROUGE-L, CIDEr, qualitative caption grids, and semantic alignment via fine-tuned CLIP RN50 |
 
-Zero-shot is the released CLIP. Fine-tuned is the mean ± std over 3 training seeds.
+### 5. [`siglip/`](siglip/) — SigLIP Loss & Multi-Label Soft-SigLIP Ablation
+| Notebook | What it does |
+|---|---|
+| [`siglip/siglip_multilabel_ablation.ipynb`](siglip/siglip_multilabel_ablation.ipynb) | 5-way benchmark on the identical `3,000`-image test set comparing `Zero-Shot RN50`, `RN50 + InfoNCE`, `RN50 + Standard SigLIP`, `RN50 + Multi-Label Soft-SigLIP`, and pretrained `google/siglip-base-patch16-224` zero-shot |
 
-| Metric | Zero-shot | Fine-tuned | Change |
+*(Upstream base repository files from `main` — [`prepare_data.py`](prepare_data.py), [`prepare_cc.py`](prepare_cc.py), [`eda/eda.ipynb`](eda/eda.ipynb), [`eda/cc_eda.ipynb`](eda/cc_eda.ipynb), and [`clip-10k-task/`](clip-10k-task/) — are preserved intact on this branch.)*
+
+---
+
+## Summary of Results
+
+### 1. EDA Findings ([`eda/`](eda/))
+
+- **Full COCO 2017 Multi-Label Profile ([`eda/latest-eda.ipynb`](eda/latest-eda.ipynb)):**
+  - `train2017`: `118,287` images (`860,001` box annotations across `80` classes); `78.69%` (`93,080`) are multi-label (mean `2.90` classes/image, max `18`).
+  - `val2017`: `5,000` images (`36,781` annotations); `78.54%` (`3,927`) are multi-label (mean `2.93` classes/image, max `14`).
+  - **20% / 60% / 20% Class Imbalance Split:** `16` Head classes (`person` = `64,115` train images down to `tv` = `4,561`), `48` Middle classes (`1,876`–`4,452`), `16` Tail classes (`189`–`1,734`).
+  - **Object Scale (`896,780` valid boxes):** Small (`< 5%` image area) dominates with `616,358` train / `26,376` val boxes vs Medium (`144,047` / `6,158`) and Large (`99,594` / `4,247`).
+  - **Top-50 Manifest (used by CLIP ViT-B/32 Notebooks 02–05):** Retains `107,518` train images (`90.90%`, `85.75%` multi-label) and `4,520` val images (`90.40%`, `85.97%` multi-label), preserving all original labels per image.
+- **Image–Caption Integrity ([`eda/coco-2017-eda.ipynb`](eda/coco-2017-eda.ipynb)):**
+  - `591,753` train captions (`mean 10.46` words, `median 10`, `max 49`), `44,042` lowercase whitespace tokens (`26,850` punctuation-normalized), `142` extra exact duplicate `(image_id, caption)` pairs (`0.024%`), and `0` missing captions/images in the exported disjoint `20K / 2K / 8K` splits.
+
+---
+
+### 2. CLIP ViT-B/32 Top-50 Pipeline (`4,520` Val Images / `22,612` Val Captions) ([`clip/`](clip/))
+
+#### Pretrained Baseline vs 2-Epoch Fine-Tuning ([`02_clip_vit_b32_baseline.ipynb`](clip/02_clip_vit_b32_baseline.ipynb), [`05_clip_vit_b32_2epoch_finetuning.ipynb`](clip/05_clip_vit_b32_2epoch_finetuning.ipynb))
+Fine-tuning setup: `openai/clip-vit-base-patch32` (`151.3M` params), `107,518` train images, `2` epochs, batch `32`, AdamW `lr=1e-5`, `wd=0.01`, AMP (loss `0.20916` → `0.18330`).
+
+| Direction | Model | P@1 | P@5 | R@5 | HR@5 | R@10 | HR@10 | MRR |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| **Image → Text** (`4,520` queries) | Pretrained ViT-B/32 | **50.62%** | **33.88%** | **33.87%** | **74.80%** | **44.85%** | **83.10%** | **0.6091** |
+| **Image → Text** (`4,520` queries) | 2-Epoch Fine-Tuned | 43.69% | 30.84% | 30.83% | 69.12% | 42.83% | 79.12% | 0.5464 |
+| **Text → Image** (`22,612` queries) | Pretrained ViT-B/32 | 30.90% | 11.00% | 55.02% | 55.02% | 66.10% | 66.10% | 0.4127 |
+| **Text → Image** (`22,612` queries) | 2-Epoch Fine-Tuned | **31.39%** | **11.64%** | **58.22%** | **58.22%** | **70.25%** | **70.25%** | **0.4286** |
+
+> **Key takeaway:** With batch `32` and `lr=1e-5` on `107.5K` images, 2-epoch fine-tuning improved T→I (`+4.15%` R@10, `+0.0160` MRR) but regressed I→T (`-6.92%` R@1, `-0.0627` MRR) — motivating the cosine-warmup, higher batch size (`128`), and `RN50-quickgelu` recipe in [`clip-experiments/`](clip-experiments/).
+
+#### Similarity Threshold Study & Multi-Label I→I Evaluation ([`03_clip_similarity_threshold_analysis.ipynb`](clip/03_clip_similarity_threshold_analysis.ipynb), [`04_clip_classwise_multilabel_eval.ipynb`](clip/04_clip_classwise_multilabel_eval.ipynb))
+- **Threshold Sweep (`0.05`–`0.50`):** Optimal micro-F1 occurs at **`0.33`** (`F1 = 0.1900`, Precision `17.67%`, Recall `20.54%`, `5.81` captions/image). A lower cutoff like `0.27` lifts Recall to `84.74%` but collapses Precision to `2.30%` (`184.3` captions/image). Sampled positive median cosine similarity is `0.3052` vs negative median `0.1497`.
+- **Multi-Label I→I (`4,520 × 4,520`):**
+  - `≥1` shared class: P@1 `94.16%`, P@5 `92.34%`, HR@5 `99.31%`, NDCG@10 `91.67%`
+  - `≥2` shared classes: P@1 `54.91%`, P@5 `51.30%`, HR@5 `74.71%`, NDCG@10 `50.06%`
+  - `Jaccard ≥ 0.50`: P@1 `49.07%`, P@5 `44.98%`, HR@5 `75.62%`, NDCG@10 `43.87%`
+  - Head / Middle / Tail P@10: `37.80%` / `53.77%` / `27.16%` (HR@10: `84.96%` / `88.18%` / `71.88%`).
+
+---
+
+### 3. CLIP RN50 10K Fine-Tuning & Deep Evaluation ([`clip-experiments/`](clip-experiments/))
+
+Split (`split.json`, seed `42`): **5,000 train** (`train2017`) · **2,000 val** (`val2017`) · **3,000 test** (`train2017`, disjoint, `15,000` captions).
+Recipe (`01_clip_rn50_finetuning.ipynb`): `open_clip` `RN50-quickgelu` (`1024-d`), `10` epochs, batch `128`, AdamW `lr=1e-5`, `wd=0.5`, cosine LR with `50`-step warmup, best validation Mean Recall checkpoint (`76.03%` at epoch 9 vs `69.92%` zero-shot).
+
+#### Standard Retrieval on Test Set (`3,000` images / `15,000` captions)
+| Metric | Zero-Shot RN50 | Fine-Tuned RN50 | Gain |
 |---|---:|---:|---:|
-| **rsum** (max 600) | 397.1 (95% CI 392.7 to 401.2) | **447.1 ± 0.8** | **+49.9** |
-| Image → text R@1 / R@5 / R@10 | 56.5 / 80.1 / 87.5 | 62.8 / 86.0 / 92.5 | +6.3 / +5.8 / +5.0 |
-| Text → image R@1 / R@5 / R@10 | 35.8 / 63.2 / 74.0 | 47.1 / 74.5 / 84.1 | +11.3 / +11.3 / +10.1 |
-| Image → text MRR / mAP | 67.0 / 42.9 | 73.0 / 51.5 | +6.0 / +8.5 |
-| Text → image MRR (= mAP) | 48.6 | 59.6 | +11.0 |
-| Image → text nDCG@10 | 49.6 | 58.1 | +8.6 |
-| Text → image nDCG@10 | 53.8 | 64.9 | +11.1 |
-| Text → image mean rank (lower is better) | 14.18 | 8.41 | -5.8 |
-| 80-class zero-shot classification mAP (a different metric) | 52.8 | 57.3 ± 0.3 | +4.6 |
+| **I→T R@1 / R@5 / R@10** | 57.53 / 80.30 / 87.73 | **61.43 / 84.33 / 91.00** | +3.90 / +4.03 / +3.27 |
+| **I→T MRR / mAP** | 67.87 / 42.41 | **71.29 / 48.74** | +3.43 / +6.32 |
+| **T→I R@1 / R@5 / R@10** | 35.00 / 61.28 / 72.77 | **42.09 / 70.87 / 81.67** | +7.09 / +9.59 / +8.90 |
+| **T→I MRR (= mAP) / NDCG@10** | 47.46 / 52.58 | **55.27 / 60.92** | +7.81 / +8.34 |
+| **Mean Recall (avg of 6)** | 65.77% | **71.90%** | **+6.13** |
 
-<details>
-<summary>All retrieval metrics, both directions</summary>
+#### Multi-Label, Pairwise & Threshold Calibration ([`02_clip_rn50_multilabel_and_threshold_metrics.ipynb`](clip-experiments/02_clip_rn50_multilabel_and_threshold_metrics.ipynb))
+- **Multi-Label T2I (`3,000` test images, avg `2.91` labels/img):**
+  - `2+` shared classes (all 80): P@1 `76.36% → 82.32%` (`+5.95`), NDCG@5 `66.03% → 70.96%` (`+4.93`)
+  - `2+` shared classes (excluding `person`): P@1 `61.78% → 66.94%` (`+5.17`), HR@5 `88.19% → 91.63%` (`+3.44`)
+  - Continuous Mean Jaccard@1: `68.63% → 73.17%` (`+4.54`); Graded Jaccard NDCG@5: `63.20% → 66.47%` (`+3.28`)
+- **Object-Pair Retrieval (Macro-Avg):** All pairs P@1 `49.49% → 58.79%` (`+9.30`), HR@5 `83.29% → 88.61%` (`+5.32`); Non-person pairs P@1 `48.99% → 57.49%`, HR@5 `84.32% → 89.04%`.
+- **Head / Middle / Tail P@10:** Head `43.48% → 45.84%`, Middle `62.02% → 63.15%`, Tail `51.91% → 50.03%` (`-1.88`, showing mild tail forgetting under standard InfoNCE).
+- **Cosine Separation & Threshold Calibration (Test):** Mean Pos-Neg gap widens `0.1503 → 0.1952` (Cohen's *d* `4.06 → 4.74`), Global PR-AP doubles `16.49% → 33.13%`, ROC-AUC reaches `99.79%`. Re-calibrating the threshold on val (`0.27 → 0.24`) boosts Test F1 from `22.69% → 35.78%` (`+13.09`).
 
-**Image → text** (3,000 queries, 5 correct captions each)
+---
 
-| Metric | Zero-shot | Fine-tuned | Change |
-|---|---:|---:|---:|
-| R@1 / R@5 / R@10 | 56.5 / 80.1 / 87.5 | 62.8 / 86.0 / 92.5 | +6.3 / +5.8 / +5.0 |
-| MRR | 67.0 | 73.0 | +6.0 |
-| mAP | 42.9 | 51.5 | +8.5 |
-| nDCG@5 / @10 / @50 | 42.7 / 49.6 / 59.5 | 50.1 / 58.1 / 67.5 | +7.4 / +8.6 / +8.0 |
-| Recall-all@5 / @10 / @50 | 38.8 / 51.2 / 77.3 | 46.1 / 60.7 / 85.2 | +7.3 / +9.5 / +7.9 |
-| Precision@10 (max 50) | 25.6 | 30.3 | +4.7 |
-| Median / mean rank | 1 / 6.00 | 1 / 4.12 | 0 / -1.9 |
+### 4. BLIP Image Captioning (`Salesforce/blip-image-captioning-base`) ([`blip/`](blip/))
 
-**Text → image** (15,000 queries, 1 correct photo each)
+Trained on the exact same `split.json` (`5,000` train / `2,000` val / `3,000` test) for `3` epochs (`bs=8`, `grad_accum=4`, `lr=1e-5`, `wd=0.05`, cosine warmup `10%`, beam search `num_beams=3`).
 
-| Metric | Zero-shot | Fine-tuned | Change |
-|---|---:|---:|---:|
-| R@1 / R@5 / R@10 | 35.8 / 63.2 / 74.0 | 47.1 / 74.5 / 84.1 | +11.3 / +11.3 / +10.1 |
-| MRR (= mAP) | 48.6 | 59.6 | +11.0 |
-| nDCG@5 / @10 / @50 | 50.3 / 53.8 / 58.5 | 61.8 / 64.9 / 68.1 | +11.5 / +11.1 / +9.6 |
-| Median / mean rank | 3 / 14.18 | 2 / 8.41 | -1 / -5.8 |
+| Split | Model | BLEU-1 | BLEU-2 | BLEU-3 | BLEU-4 | METEOR | ROUGE-L | CIDEr |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| **Val** (`2K`) | Pretrained BLIP | 69.74 | 56.31 | 44.17 | 34.27 | 47.88 | 53.93 | 112.08 |
+| **Val** (`2K`) | Fine-Tuned BLIP | **77.21** | **61.94** | **48.36** | **37.51** | **56.08** | **58.56** | **131.55** |
+| **Test** (`3K`) | Pretrained BLIP | 69.57 | 56.55 | 44.79 | 35.11 | 47.93 | 53.87 | 110.71 |
+| **Test** (`3K`) | Fine-Tuned BLIP | **78.53** | **63.89** | **50.77** | **40.05** | **57.93** | **60.16** | **135.81** |
+| **Test Gain** | | **+8.95** | **+7.34** | **+5.97** | **+4.93** | **+10.00** | **+6.30** | **+25.11** |
 
-Zero-shot intervals are 95% bootstrap intervals over test queries. Fine-tuned values are the mean ± std over 3 seeds (std at most 0.4 per metric, 0.8 for rsum). These are two different kinds of uncertainty and are not directly comparable. The notebook has the full tables with intervals.
+- **Cross-Model Semantic Alignment (Mean Fine-Tuned CLIP RN50 Cosine Sim on `3K` Test):** Pretrained BLIP `0.2281` → Human GT (ref #1) `0.2365` → **Fine-Tuned BLIP `0.2403`**.
 
-</details>
+---
 
-### Robustness to gallery size
+### 5. SigLIP & Multi-Label Soft-SigLIP 5-Way Ablation ([`siglip/`](siglip/))
 
-The gain holds at every gallery size (rsum, zero-shot → fine-tuned): **1K gallery** 473.3 → 512.0, **3K gallery (full test)** 397.1 → 447.1, **5K gallery (validation + test)** 358.6 → 411.9. A bigger gallery has more distractors and lower recall, but the gain stays at about 39 to 53 rsum points.
+Evaluated on the identical `3,000`-image test split (`10` epochs, `bs=128`, backbone `lr=1e-5`, SigLIP head `lr=5e-3`). `ML Soft-SigLIP` assigns soft targets (`soft_alpha=0.25`, `fn_damp=0.5`) to off-diagonal image-caption pairs sharing `≥2` COCO classes and non-person Jaccard `≥ 0.50`.
 
-### Hyperparameter study (validation only, seed 0)
+| Metric (Test Set, %) | Zero-Shot RN50 | RN50 + InfoNCE | RN50 + Std SigLIP | RN50 + ML Soft-SigLIP | Pretrained SigLIP-B/16 (ZS) |
+|---|---:|---:|---:|---:|---:|
+| **I→T R@1 / R@5 / R@10** | 57.53 / 80.30 / 87.73 | **61.43 / 84.33 / 91.00** | 60.07 / 83.70 / 90.10 | 59.37 / 83.77 / 90.30 | **72.33 / 90.67 / 95.07** |
+| **T→I R@1 / R@5 / R@10** | 35.00 / 61.28 / 72.77 | 42.09 / 70.87 / 81.67 | **42.65 / 71.85 / 82.01** | 41.90 / 70.91 / 81.68 | **53.73 / 78.64 / 86.33** |
+| **Mean Recall** | 65.77 | **71.90** | 71.73 | 71.32 | **79.46** |
+| **I→T MRR / T→I MRR** | 67.87 / 47.46 | **71.29** / 55.27 | 70.50 / **55.77** | 70.32 / 55.10 | **80.32 / 65.00** |
+| **ML 2+ all P@1 / NDCG@5** | 76.36 / 66.03 | 82.32 / 70.96 | 81.95 / 70.47 | **82.94 / 72.81** | **87.53 / 75.65** |
+| **ML 2+ no-pers P@1 / NDCG@5** | 61.78 / 49.17 | 66.94 / 52.20 | 68.11 / 53.04 | **68.48 / 53.82** | **75.87 / 57.80** |
+| **Mean Jaccard@1 / Graded NDCG@5** | 68.63 / 63.20 | 73.17 / 66.47 | 73.48 / 66.56 | **73.75 / 67.67** | **79.25 / 69.59** |
+| **Head / Middle / Tail P@10** | 43.48 / 62.02 / 51.91 | 45.84 / 63.15 / 50.03 | 46.31 / 63.39 / 49.29 | **47.29 / 65.71 / 51.95** | **48.34** / 65.43 / **54.65** |
+| **Tail F1@10** | 20.67 | 19.89 | 19.63 | **20.69** | **22.07** |
+| **Object-Pair P@1 / HR@5** | 49.49 / 83.29 | 58.79 / 88.61 | **60.30 / 89.29** | 59.76 / 88.89 | **65.99 / 92.49** |
+| **Test F1@τ\* / Global PR-AP** | 22.69 / 16.49 | 35.78 / **33.13** | **36.67** / 33.09 | 34.12 / 31.15 | **40.02 / 37.98** |
+| **Cohen's *d* / Pos-Neg Gap** | 4.06 / 0.15 | 4.74 / 0.20 | 5.08 / **0.32** | **5.12 / 0.32** | 4.61 / 0.19 |
 
-The learning rate and stopping epoch were chosen on validation rsum only; the test set was not used for any choice. Zero-shot validation rsum is 425.7.
-
-| Batch / learning rate | Best epoch | Epochs run | Best val rsum | Minutes |
-|---|---:|---:|---:|---:|
-| 64 / 1e-5 | 1 | 3 | 447.3 | 5.5 |
-| 64 / 3e-6 | 4 | 6 | 469.3 | 11.3 |
-| **64 / 1e-6 (used)** | 6 | 8 | **472.1** | 14.6 |
-| 64 / 3e-7 | 8 | 10 | 469.4 | 14.5 |
-| 256 / 4e-6 (rate scaled with batch) | 3 | 5 | 472.6 | 5.8 |
-
-- **1e-6 is a real optimum:** both a higher rate (overfits after 1 epoch at 1e-5) and a lower rate (3e-7) are worse.
-- **Batch 256 ties** (472.6 against 472.1, inside seed noise) and gets there in 3 epochs instead of 6, so it is a faster alternative. The delivered setting stays at batch 64.
-- **Compared with the public [ITRA CLIP fine-tuning guide](https://itra.readthedocs.io/en/latest/Contents/example-usage/clip-finetuning.html)** (ResNet50, batch 256 to 800, lr 1e-5 to 3.1e-5): our recipe is the same family with a smaller learning rate, which suited ViT-B/32 here.
-- **Not tried:** weight EMA, weight decay 1.0, batch 800. Single seed, validation only.
-
-### Why it works
-
-- **Wrong pairs are pushed apart, right pairs stay close:** mean cosine of matched pairs 0.305 → 0.299, of unmatched pairs 0.151 → 0.102, so the margin grows from 0.154 to 0.198.
-- **The modality gap does not close** (0.827 → 0.852): image and text embeddings still sit in separate regions, but ranking inside the shared space gets sharper.
-- **Classification gains concentrate on frequent classes:** 80-class mAP head 51.4 → 59.8, mid 60.7 → 64.6, tail 46.0 → 47.3.
-
-### What each metric means in this codebase
-
-Defined in [`task10k/metrics.py`](clip-10k-task/task10k/metrics.py) and [`task10k/metrics_ext.py`](clip-10k-task/task10k/metrics_ext.py). Every retrieval metric is computed per query, averaged over the queries of one direction, and reported as a percentage (0 to 100). The rank of an item is the number of candidates scoring **strictly higher**, so ties favour the correct item.
-
-| Metric | Meaning |
-|---|---|
-| **R@K** | Hit rate: % of queries with at least one correct item in the top K (for image → text, at least one of the 5 captions) |
-| **rsum** | R@1 + R@5 + R@10 in both directions, so the maximum is 600; each recall is averaged over queries before summing |
-| **MRR** | Mean of 1 / (position of the first correct item) |
-| **mAP** | Average precision over all correct items on the full ranking. For text → image it equals MRR |
-| **nDCG@K** | Binary relevance (a photo's own 5 captions count, nothing else), discount 1 / log2(position + 1), divided by the ideal ranking |
-| **Recall-all@K** (image → text) | The **fraction** of the photo's 5 captions found in the top K (not "all five present"). Recall-all@5 is also R-Precision |
-| **Precision@10** (image → text) | Correct captions in the top 10 divided by 10, so the maximum is 50 |
-
-### Limits
-
-- **CLIP's pretraining data is private,** so it cannot be proven free of COCO images.
-- **Retrieval and classification only:** caption generation is not covered yet.
-- **Exact-match relevance:** only a photo's own 5 captions count as correct, so similar captions of other photos score as wrong and all metrics are somewhat pessimistic.
-- **Intervals are approximate:** the zero-shot bootstrap resamples captions and photos as if independent.
-- **The hyperparameter study** is validation only and uses one seed.
-
-### Notebooks and code
-
-| File | What it is |
-|---|---|
-| [`coco10k_clip_zeroshot_vs_finetuned.ipynb`](clip-10k-task/notebooks/coco10k_clip_zeroshot_vs_finetuned.ipynb) | Main notebook: data cleaning and split, zero-shot baseline, fine-tuning, all metrics, plots. Executed with saved outputs (it renders on GitHub). Setting `RERUN = True` in its second cell recomputes everything (about 1.5 hours on one GPU) |
-| [`coco10k_clip_live_demo.ipynb`](clip-10k-task/notebooks/coco10k_clip_live_demo.ipynb) | Live demo: type any caption or upload any photo and see the top results of both models side by side. Runs offline on a laptop CPU. Needs `demo_assets/` (671 MB, not in this repo), built with `python -m task10k.make_demo_assets` |
-| [`clip-10k-task/task10k/`](clip-10k-task/task10k) | Code: `clean.py`, `split.py`, `zeroshot.py`, `finetune.py`, `metrics.py`, `metrics_ext.py`, `report.py`, `demo.py` and the notebook builders |
-
-```bash
-# from clip-10k-task/ (needs the COCO 2017 images and annotations, and a CUDA GPU)
-python -m task10k.split                 # builds data/task10k (train 5000 / val 2000 / test 3000)
-python -m task10k.zeroshot              # results/task10k/zeroshot.json
-python -m task10k.finetune --lr 1e-6 --seed 0 --final --out results/task10k/final/s0.json   # seeds 0, 1, 2
-python -m task10k.make_notebook         # rebuilds the main notebook
-```
-
-`results/` and `demo_assets/` are git-ignored. The code in `task10k/` also imports small helper packages (`evaluation/`, `training/`, `selection/`) from the full project, which are not part of this repository.
-
-## Data folder (not pushed to GitHub)
-
-```
-data/
-├── coco/
-│   ├── train/                    30,496 images (default)
-│   │   ├── images/               the photos (COCO_val2014_<id>.jpg), original, untouched
-│   │   ├── captions.json         original captions (5+ per image)  ← use for evaluation
-│   │   ├── captions_clean.json   cleaned captions + tokens          ← use for training
-│   │   └── objects.json          labelled objects per image
-│   ├── val/                      4,998 images  (same files)
-│   ├── test/                     5,000 images  (same files)
-│   ├── vocab.json                vocabulary (train only)
-│   ├── preprocess_config.json    every text/image preprocessing setting
-│   ├── removed_duplicates.json   the 10 cross-split duplicate photos that were dropped
-│   └── analysis/                 spelling corrections, duplicate images, caption flags, image info
-├── cc/                           Conceptual Captions
-│   ├── val/
-│   │   ├── images/               downloaded validation images (cc_val_<row>.<ext>)
-│   │   ├── captions.json         one caption per downloaded image
-│   │   ├── captions_clean.json   cleaned captions + tokens
-│   │   ├── all_captions.json     all 15,840 validation captions (incl. dead links)
-│   │   └── download_log.csv      status of every link
-│   ├── train_captions.txt        all 3,318,333 train captions (text only)
-│   ├── vocab.json, preprocess_config.json
-│   └── analysis/
-└── downloads/                    original downloaded files (can be deleted)
-```
-
-- `prepare_data.py` creates `images/`, `captions.json`, `objects.json` and `removed_duplicates.json`.
-- `eda/eda.ipynb` creates the rest, so re-run it after switching train size.
-- Every file lists images in the same order, matched by COCO image ID.
+- **Key Insights:**
+  - Among RN50 fine-tuned models, **Standard SigLIP** achieves the highest T→I R@1 (`42.65%`), T→I MRR (`55.77%`), Object-Pair P@1 (`60.30%`), and Test F1@τ* (`36.67%`), while expanding the Pos-Neg similarity gap from `0.15` to `0.32`.
+  - **ML Soft-SigLIP** solves the rare-class degradation of InfoNCE/Standard SigLIP (lifting Tail P@10 from `50.03%`/`49.29%` up to **`51.95%`**, Tail F1@10 **`20.69%`**) and tops all RN50 runs on multi-label Jaccard & NDCG@5 metrics (`73.75%` Mean Jaccard@1, `72.81%` ML 2+ NDCG@5).
+  - Pretrained **`google/siglip-base-patch16-224`** zero-shot sets a strong ViT-B/16 upper reference (`79.46%` Mean Recall, `37.98%` PR-AP).
